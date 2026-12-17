@@ -39,6 +39,10 @@ Release credits are conservative: each in-year merge is associated with the firs
 
 The collector fails rather than publishing partial GraphQL results or empty data. The static browser UI never receives API credentials. Only public GitHub activity is used. Profile pictures are fetched on demand with initials fallback. Test fixtures are fictional and ignored by deployment.
 
+## LinkedIn sharing
+
+The LinkedIn button downloads the locally rendered PNG and opens LinkedIn's link-sharing screen in a new tab. Attach the downloaded PNG to your LinkedIn post; a separate Copy LinkedIn caption button supplies suggested text. Browsers that support the Web Share API with PNG files also offer device sharing, where users can choose an installed app. No LinkedIn login, OAuth token, external SDK, or server-side image storage is required by the Yearbook. LinkedIn may show a generic link preview rather than the personal poster. The user remains in control of publishing.
+
 ## Personalized share cards
 
 The browser selects the card story automatically from current-edition data. First-time merged-PR authors receive a first-milestone story, regardless of rank. Other contributors with a qualifying top-10% metric rank (at least 10 eligible people) or any of Pillar of KServe, Review Champion, Community Mentor, Master Architect or Release Champion receive an impact-focused story. Everyone else receives a collaboration and participation story. These are internal presentation choices, not new contributor ranks. One personal URL per contributor; old `view` query parameters are ignored.

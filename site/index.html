@@ -4,8 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#152b33">
 <meta name="description" content="Celebrate your contributions to the KServe open source community.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KServe Yearbook">
+<meta property="og:description" content="Discover your year of open source contributions, achievements and collaborations.">
 <title>KServe Yearbook</title><link rel="stylesheet" href="style.css">
-<script defer src="poster.js"></script><script defer src="app.js"></script>
+<script defer src="poster.js"></script><script defer src="share.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header class="mast"><a class="brand" href="#top"><img class="brand-logo" src="assets/kserve-icon.svg" alt="">KServe <span class="brand-sub">Yearbook</span></a><nav aria-label="Page sections"><a href="#community">Community</a><a href="#recognition">Hall of fame</a><a href="#history">Past editions</a><a href="https://kserve.github.io/website/" rel="noopener">KServe website ↗</a></nav></header>
@@ -26,7 +29,7 @@
 </section>
 <section class="result section" id="result" hidden aria-labelledby="result-title">
  <div class="section-heading"><div><div class="eyebrow">Your edition</div><h2 id="result-title">Your story</h2><p id="result-summary"></p></div></div>
- <div class="result-grid"><div class="poster-frame"><canvas id="poster" width="1080" height="1350" role="img" aria-label="Personal contribution poster"></canvas></div><aside class="result-aside"><h3>Take your story with you.</h3><p>Celebrate your contribution with a high-resolution, LinkedIn-ready poster.</p><button id="download" class="primary" type="button">Download PNG <span>↓</span></button><button id="copy-link" class="secondary" type="button">Copy personal link</button><button id="copy-caption" class="secondary" type="button">Copy LinkedIn caption</button><p class="status" id="share-status" role="status"></p><h4 class="achievement-heading">Your achievements</h4><div id="badge-list" class="badge-list"></div><p class="small"><a href="#achievement-catalog">How achievements are awarded</a></p><p class="small" id="poster-note">1080 × 1350 · PNG</p></aside></div>
+ <div class="result-grid"><div class="poster-frame"><canvas id="poster" width="1080" height="1350" role="img" aria-label="Personal contribution poster"></canvas></div><aside class="result-aside"><h3>Take your story with you.</h3><p>Celebrate your contribution with a high-resolution, LinkedIn-ready poster.</p><a id="linkedin-share" class="primary linkedin-share" target="_blank" rel="noopener noreferrer" aria-disabled="true">Share on LinkedIn <span aria-hidden="true">↗</span></a><p class="small share-help">Downloads your PNG and opens LinkedIn to share your personal link. Attach the saved PNG to your post.</p><button id="native-share" class="secondary" type="button" hidden>Share PNG via device <span>↗</span></button><button id="download" class="primary" type="button" disabled>Download PNG <span>↓</span></button><button id="copy-link" class="secondary" type="button">Copy personal link</button><button id="copy-caption" class="secondary" type="button">Copy LinkedIn caption</button><p class="status" id="share-status" role="status"></p><h4 class="achievement-heading">Your achievements</h4><div id="badge-list" class="badge-list"></div><p class="small"><a href="#achievement-catalog">How achievements are awarded</a></p><p class="small" id="poster-note">1080 × 1350 · PNG</p></aside></div>
 </section>
 <section class="section community" id="community">
  <div class="section-heading"><div><div class="eyebrow">A community, not just code</div><h2>Our year together.</h2></div><p id="scope">Public KServe repositories</p></div>

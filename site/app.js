@@ -1,14 +1,14 @@
 (() => {
 "use strict";
 const $=s=>document.querySelector(s), el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!==undefined)x.textContent=content;if(cls)x.className=cls;return x};
-let data,selected,renderCounter=0;
+let data,selected,renderCounter=0,shareSnapshot=null;
 const status=$("#lookup-status"),shareStatus=$("#share-status"),fmt=n=>new Intl.NumberFormat("en-US").format(n||0);
 const handle=s=>String(s||"").trim().replace(/^@/,"").toLowerCase();
 function valid(s){return /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(s)}
 function lookup(login,scroll=true){
  const normalized=handle(login);if(!valid(normalized)){status.textContent="Enter a valid GitHub handle.";return}
  const r=data?.people.find(p=>handle(p.login)===normalized);
- if(!r){selected=null;renderCounter++;$("#result").hidden=true;status.textContent="No matching contributor in this edition. Check your handle or the dates covered.";return}
+ if(!r){selected=null;renderCounter++;resetShare();$("#result").hidden=true;status.textContent="No matching contributor in this edition. Check your handle or the dates covered.";return}
  selected=r;$("#handle").value=r.login;status.textContent="Your year is ready.";$("#result").hidden=false;
  $("#result-title").textContent=r.name||r.login;
  $("#result-summary").textContent="@"+r.login+" · "+(r.newcomer?"First merged PR in "+data.meta.year:"KServe contributor");
@@ -19,10 +19,23 @@ function lookup(login,scroll=true){
 function setURL(){if(!selected)return;const url=new URL(location.href);url.searchParams.set("user",selected.login);url.searchParams.delete("view");url.hash="";history.replaceState(null,"",url)}
 async function render(){
  if(!selected)return;
- const serial=++renderCounter;$("#download").disabled=true;shareStatus.textContent="";
+ const serial=++renderCounter;resetShare();shareStatus.textContent="";
  const s=selected;try{
   const ok=await YearbookPoster.draw($("#poster"),s,data.meta,data.community,()=>serial===renderCounter,data.people,undefined,data.achievement_rules);
-  if(ok){$("#download").disabled=false;$("#poster").setAttribute("aria-label",s.name+" yearbook poster: "+s.stats.merged+" merged PRs and "+s.stats.reviewed+" reviewed PRs.");}
+  if(ok){
+   const blob=await new Promise(resolve=>$("#poster").toBlob(resolve,"image/png"));
+   if(serial!==renderCounter)return;
+   if(!blob)throw Error("PNG encoding failed");
+   let url=location.href,name=YearbookShare.filename(data.meta.year,s.login);
+   shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url)};
+   $("#download").disabled=false;const link=$("#linkedin-share");
+   link.href=YearbookShare.linkedinURL(url);link.setAttribute("aria-disabled","false");
+   try{if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+    shareSnapshot.file=new File([blob],name,{type:"image/png"});
+    $("#native-share").hidden=!navigator.canShare({files:[shareSnapshot.file]});
+   }}catch(e){$("#native-share").hidden=true}
+   $("#poster").setAttribute("aria-label",s.name+" yearbook poster: "+s.stats.merged+" merged PRs and "+s.stats.reviewed+" reviewed PRs.");
+  }
  }catch(e){shareStatus.textContent="Could not render the card. Please try again.";console.error(e)}
 }
 function avatar(r){const im=el("img");im.loading="lazy";im.alt="";if(/^https:\/\/avatars\.githubusercontent\.com\//i.test(r.avatar||""))im.src=r.avatar;im.addEventListener("error",()=>im.remove());return im}
@@ -63,8 +76,27 @@ async function load(){
 }
 async function copy(s){try{await navigator.clipboard.writeText(s);shareStatus.textContent="Copied."}catch(e){shareStatus.textContent="Clipboard unavailable. Select and copy this text: "+s}}
 $("#lookup").addEventListener("submit",e=>{e.preventDefault();lookup($("#handle").value)});
-$("#download").addEventListener("click",()=>{if(!selected)return;const name="kserve-"+data.meta.year+"-"+selected.login+".png";$("#poster").toBlob(blob=>{if(!blob){shareStatus.textContent="PNG generation failed. Please try again.";return}const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);shareStatus.textContent="Your PNG is ready."},"image/png")});
+function resetShare(){
+ shareSnapshot=null;$("#download").disabled=true;$("#native-share").hidden=true;
+ const link=$("#linkedin-share");link.removeAttribute("href");link.setAttribute("aria-disabled","true");
+}
+function downloadPNG(snapshot){
+ if(!snapshot)return false;
+ const url=URL.createObjectURL(snapshot.blob),a=el("a");a.href=url;a.download=snapshot.name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return true;
+}
+$("#download").addEventListener("click",()=>{if(downloadPNG(shareSnapshot))shareStatus.textContent="Your PNG download is ready."});
+$("#linkedin-share").addEventListener("click",e=>{
+ if(!shareSnapshot){e.preventDefault();return}
+ downloadPNG(shareSnapshot);
+ shareStatus.textContent="LinkedIn opens in a new tab. Attach your downloaded PNG to a post, and use Copy LinkedIn caption if you like.";
+});
+$("#native-share").addEventListener("click",async()=>{
+ const snapshot=shareSnapshot;if(!snapshot?.file)return;
+ try{await navigator.share({files:[snapshot.file],title:"KServe Yearbook",text:snapshot.caption});}
+ catch(e){if(e.name!=="AbortError")shareStatus.textContent="Device sharing is unavailable. Download your PNG and share it on LinkedIn instead."}
+});
 $("#copy-link").addEventListener("click",()=>copy(location.href));
-$("#copy-caption").addEventListener("click",()=>{if(!selected)return;copy("My "+data.meta.year+" in KServe: "+selected.badges.slice(0,3).join(", ")+". Grateful to be part of the open inference community!\n\n"+location.href+"\n\n#KServeWrapped"+data.meta.year+" #KServe #OpenSource\nhttps://kserve.github.io/website/")});
+$("#copy-caption").addEventListener("click",()=>{if(selected)copy(YearbookShare.caption(data.meta,selected,location.href))});
 load();
 })();

@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+global.window={};
+require("../site/share.js");
+const {linkedinURL,filename,caption}=window.YearbookShare;
+const personal="https://jooho.github.io/kserve-yearbook/?user=example-user";
+const share=new URL(linkedinURL(personal));
+assert.equal(share.origin,"https://www.linkedin.com");
+assert.equal(share.pathname,"/sharing/share-offsite/");
+assert.equal(share.searchParams.get("url"),personal);
+assert.equal(new URL(linkedinURL(personal+"&a=1")).searchParams.get("url"),personal+"&a=1");
+assert.equal(filename(2027,"example-user"),"kserve-2027-example-user.png");
+assert.match(caption({year:2027},{badges:["First Step"]},personal),/#KServeWrapped2027/);
+assert.ok(caption({year:2027},{badges:["First Step"]},personal).includes(personal));
+assert.match(caption({year:2027,demo:true},{badges:[]},personal),/^Demo card/);
+console.log("Eight sharing helper assertions passed");
