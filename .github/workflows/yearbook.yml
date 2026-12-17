@@ -1,13 +1,14 @@
 name: Build and publish annual Yearbook
 on:
   schedule:
-    - cron: '0 12 1 12 *'
+    # Publish each day of December at noon UTC.
+    - cron: '0 12 * 12 *'
     # Lightweight repository activity, not a data refresh. See README.
     - cron: '17 12 1 1-11 *'
   workflow_dispatch:
     inputs:
       year:
-        description: 'Year (defaults to current UTC year)'
+        description: 'Current UTC year only; publishing is enabled in December'
         required: false
         type: string
   push:
@@ -54,8 +55,26 @@ jobs:
             git push origin "HEAD:refs/heads/$branch"
           fi
 
+  publication-window:
+    if: github.event_name != 'schedule' || github.event.schedule == '0 12 * 12 *'
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.window.outputs.publish }}
+      year: ${{ steps.window.outputs.year }}
+      day: ${{ steps.window.outputs.day }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Allow publishing only during December (UTC)
+        id: window
+        env:
+          REQUESTED_YEAR: ${{ inputs.year }}
+        run: python3 collector/publish_window.py
+
   build:
-    if: github.event_name != 'schedule' || github.event.schedule == '0 12 1 12 *'
+    needs: publication-window
+    if: needs.publication-window.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 80
     permissions:
@@ -64,7 +83,6 @@ jobs:
       year: ${{ steps.edition.outputs.year }}
     env:
       GH_TOKEN: ${{ github.token }}
-      REQUESTED_YEAR: ${{ inputs.year }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -73,17 +91,18 @@ jobs:
         run: |
           make test
           python3 -m compileall -q collector
-      - name: Determine edition and UTC cache day
+      - name: Confirm edition and UTC cache day
         id: edition
+        env:
+          YEAR: ${{ needs.publication-window.outputs.year }}
+          DAY: ${{ needs.publication-window.outputs.day }}
         run: |
           set -euo pipefail
-          day="$(date -u +%F)"
-          year="${REQUESTED_YEAR:-${day:0:4}}"
-          [[ "$year" =~ ^[0-9]{4}$ ]]
-          # Avoid replacing the live current edition with a past edition by mistake.
-          test "$year" = "${day:0:4}"
-          echo "year=$year" >> "$GITHUB_OUTPUT"
-          echo "day=$day" >> "$GITHUB_OUTPUT"
+          # Never begin a collection for an expired publication window.
+          test "$(date -u +%F)" = "$DAY"
+          [[ "$DAY" == "$YEAR"-12-* ]]
+          echo "year=$YEAR" >> "$GITHUB_OUTPUT"
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
       - name: Restore today's collected snapshot
         id: snapshot
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3

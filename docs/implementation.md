@@ -7,7 +7,7 @@ An independent community prototype celebrating the people behind KServe. It is n
 - A single static page with GitHub-handle lookup, one automatically personalized share card.
 - A 1080 × 1350 PNG generated locally in the browser; no accounts, backend, image archive, or AI service.
 - New contributor cohort, top 20 merged-PR authors and reviewers, and annual project totals.
-- Annual December 1 UTC snapshot and direct Pages deployment, with manual refresh support.
+- Daily December snapshots and direct Pages deployment; off-season publication is disabled.
 
 ## Quick start
 
@@ -25,11 +25,13 @@ The demo is explicitly labelled and fictional. Never publish demo data. For actu
 
 ## GitHub Pages
 
-Set Settings → Pages → Source → GitHub Actions. Run **Build and publish annual Yearbook** manually or wait for the annual schedule. The first workflow commit also triggers the initial build. The schedule collects from January 1 UTC to runtime, not the entire future year; the cutoff is displayed. Pushes to main affecting the website, collector, tests, Makefile, or workflow also run the build and deploy. The first publishing run on a UTC date collects GitHub activity, and later runs on that date restore the exact same validated snapshot from GitHub Actions cache, then rebuild and deploy the updated site. Manual runs follow the same daily cache policy. A cache miss (including expiration, eviction, or an unavailable cache) triggers collection; no older date is used. This does not add a daily schedule. If an incompatible collector/schema change needs fresh data immediately, bump the cache version in the workflow. The cache contains only the current generated edition JSON and minimal history JSON, not raw API responses; it is temporary and subject to GitHub cache eviction, not an annual archive. An optional year input accepts the current year only so the current site is not accidentally replaced by historical data.
+Set Settings → Pages → Source → GitHub Actions. The workflow is scheduled daily at 12:00 UTC in December (December 1–31). It collects from January 1 UTC to runtime; the cutoff is displayed. In December, pushes to main affecting the website, collector, tests, Makefile, or workflow and manual runs also trigger deployment. The first publishing run on a UTC date collects GitHub activity; later runs on that date reuse the exact same validated snapshot from GitHub Actions cache. A cache miss (expiry, eviction, or unavailable cache) triggers collection; no older date is used. If an incompatible collector/schema change needs fresh data immediately, bump the cache version in the workflow. The cache contains only current edition JSON and minimal history JSON, not raw API responses, and is not a permanent archive.
+
+From January 1 through November 30 UTC, the publication-window job blocks all collection, archival updates and deployment, including push and manual triggers. The previously published Yearbook stays online. The optional manual year input accepts the current UTC year only during December. The last successful December snapshot becomes the annual record (normally December 31 at the daily collection time); later contributions that day are intentionally outside the reporting cutoff. If GitHub delays or misses a scheduled run, the previous successful snapshot remains available.
 
 The GitHub Actions token is read-only during collection/build, `contents: write` only in archive/heartbeat jobs, and `pages: write` plus `id-token: write` only in deploy. No bot app, PAT, automated PR, or main-branch write is needed. The release archive is `yearbook-YYYY/history.json`. Only the cohort, two top-20 boards, project totals, and edition metadata are retained across years. The site's current-edition personal JSON is replaced annually. PNGs are never stored. Historical personal links are not guaranteed to remain reconstructible.
 
-GitHub may disable schedules after 60 days without repository activity. A lightweight monthly scheduled heartbeat writes only a date to the dedicated `yearbook-automation-heartbeat` branch (not main); it does not collect or deploy, and cannot guarantee availability if GitHub suspends schedules for other reasons. Remove it if the repository has another verified keepalive mechanism.
+GitHub may disable schedules after 60 days without repository activity. A lightweight monthly scheduled heartbeat writes only a date to the dedicated `yearbook-automation-heartbeat` branch (not main), January through November; it does not collect or deploy, and cannot guarantee availability if GitHub suspends schedules for other reasons. Remove it if the repository has another verified keepalive mechanism.
 
 The deployment workflow sets absolute Open Graph and Twitter image URLs from the repository owner and name. For a custom Pages domain, set the repository variable `YEARBOOK_PUBLIC_URL`.
 
