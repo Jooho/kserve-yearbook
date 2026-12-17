@@ -17,7 +17,7 @@ function linkedinURL(message){
  return endpoint.href;
 }
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
-function caption(meta,person,link,mode){
+function caption(meta,person,mode){
  const s=person.stats||{},actions=[];
  if(s.merged>0)actions.push("contribute changes");
  else if(s.opened>0)actions.push("propose changes");
@@ -32,7 +32,6 @@ function caption(meta,person,link,mode){
  const lines=[opening];
  if(actions.length)lines.push("Along the way, I had the opportunity to "+activity+".");
  lines.push("Thank you to everyone in the community who shared their knowledge and time. Here’s to another year of building in the open!");
- lines.push("My KServe Yearbook: "+personalURL(link,person.login)+"\nLearn more about KServe, a CNCF project: https://www.cncf.io/projects/kserve/");
  lines.push("#KServe #KServeWrapped"+meta.year+" #OpenSource #CNCF #Kubernetes #AIInference");
  if(meta.demo)lines.unshift("Demo card — fictional data.");
  return lines.join("\n\n");

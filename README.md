@@ -41,7 +41,7 @@ The collector fails rather than publishing partial GraphQL results or empty data
 
 ## LinkedIn sharing
 
-Download PNG saves the personalized poster. Share on LinkedIn opens the regular post composer with best-effort caption prefill, personal Yearbook link, CNCF link, and hashtags. Attach the saved PNG with LinkedIn's photo control, review the post, and publish. If a link preview appears, dismiss the preview without deleting the URL before attaching the image. Downloads are explicit. No OAuth, external SDK, clipboard image sharing, or server-side image storage is needed. Incoming tracking parameters are stripped from personal links. The user remains in control of publishing.
+Download PNG saves the personalized poster. Share on LinkedIn opens the regular post composer with best-effort caption prefill and hashtags, without links in the caption. The sharing area explains how to use LinkedIn's photo control to attach the saved PNG, review the post, and publish. Downloads are explicit. No OAuth, external SDK, clipboard image sharing, or server-side image storage is needed. Incoming tracking parameters are stripped from personal links. The user remains in control of publishing.
 
 ## Personalized share cards
 

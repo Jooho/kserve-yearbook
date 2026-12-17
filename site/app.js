@@ -26,8 +26,8 @@ async function render(){
    const blob=await new Promise(resolve=>$("#poster").toBlob(resolve,"image/png"));
    if(serial!==renderCounter)return;
    if(!blob)throw Error("PNG encoding failed");
-   let url=YearbookShare.personalURL(location.href,s.login),name=YearbookShare.filename(data.meta.year,s.login);
-   shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url,YearbookPoster.profileMode(s))};
+   const name=YearbookShare.filename(data.meta.year,s.login);
+   shareSnapshot={blob,name,caption:YearbookShare.caption(data.meta,s,YearbookPoster.profileMode(s))};
    $("#download").disabled=false;
    const link=$("#linkedin-share");
    link.href=YearbookShare.linkedinURL(shareSnapshot.caption);
