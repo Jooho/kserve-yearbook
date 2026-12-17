@@ -14,6 +14,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/yearbook.yml'
+      - 'site/**'
+      - 'collector/**'
+      - 'tests/**'
+      - 'Makefile'
 
 permissions:
   contents: read
@@ -69,16 +73,59 @@ jobs:
         run: |
           make test
           python3 -m compileall -q collector
-      - name: Collect current snapshot
+      - name: Determine edition and UTC cache day
         id: edition
         run: |
           set -euo pipefail
-          year="${REQUESTED_YEAR:-$(date -u +%Y)}"
+          day="$(date -u +%F)"
+          year="${REQUESTED_YEAR:-${day:0:4}}"
           [[ "$year" =~ ^[0-9]{4}$ ]]
           # Avoid replacing the live current edition with a past edition by mistake.
-          test "$year" = "$(date -u +%Y)"
-          python3 collector/collect.py --year "$year"
+          test "$year" = "${day:0:4}"
           echo "year=$year" >> "$GITHUB_OUTPUT"
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+      - name: Restore today's collected snapshot
+        id: snapshot
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            site/data/edition.json
+            build/history.json
+          # Exact UTC date only. No older fallback. Bump v1 for incompatible data changes.
+          key: yearbook-snapshot-v1-${{ steps.edition.outputs.day }}
+      - name: Collect current snapshot
+        if: steps.snapshot.outputs.cache-hit != 'true'
+        env:
+          YEAR: ${{ steps.edition.outputs.year }}
+        run: python3 collector/collect.py --year "$YEAR"
+      - name: Validate collected or cached snapshot
+        env:
+          YEAR: ${{ steps.edition.outputs.year }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          with open("site/data/edition.json") as f:
+              edition = json.load(f)
+          with open("build/history.json") as f:
+              history = json.load(f)
+          assert edition["people"] and not edition["meta"]["demo"]
+          assert edition["meta"]["year"] == int(os.environ["YEAR"])
+          assert edition["meta"]["schema"] == 1
+          assert len(edition["achievement_rules"]) >= 12
+          assert history["meta"] == edition["meta"]
+          assert history["community"] == edition["community"]
+          assert history["boards"] == edition["boards"]
+          assert isinstance(history["newcomers"], list)
+          print("Validated snapshot through", edition["meta"]["as_of"])
+          PYTHON
+      - name: Save today's snapshot for subsequent deployments
+        if: steps.snapshot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            site/data/edition.json
+            build/history.json
+          key: ${{ steps.snapshot.outputs.cache-primary-key }}
       - name: Restore minimal historical archives
         run: |
           set -euo pipefail
@@ -92,7 +139,6 @@ jobs:
           done <<< "$tags"
           cp build/history.json "site/data/history/${{ steps.edition.outputs.year }}.json"
           python3 -c 'import json,pathlib; p=pathlib.Path("site/data/history"); (p/"index.json").write_text(json.dumps(sorted((f.stem for f in p.glob("????.json")),reverse=True)))'
-          python3 -c 'import json; d=json.load(open("site/data/edition.json")); assert d["people"] and not d["meta"]["demo"] and len(d["achievement_rules"]) >= 12'
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site
