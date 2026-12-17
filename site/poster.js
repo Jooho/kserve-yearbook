@@ -24,7 +24,7 @@ function symbol(c,kind,x,y,p){c.save();c.translate(x,y);c.strokeStyle=p.accent;c
  else if(/Helping|Bridge/.test(kind)){path([[-10,10],[0,-9],[10,10],[-10,10]]);for(const [a,b] of [[-10,10],[0,-9],[10,10]])circle(c,a,b,4,p.second)}
  else if(/Inference|Code|Release/.test(kind)){path([[-5,-12],[-15,0],[-5,12]]);path([[5,-12],[15,0],[5,12]]);path([[3,-14],[-3,14]])}
  else{path([[-12,0],[0,-12],[12,0],[0,12],[-12,0]]);circle(c,0,0,4,p.second)}c.restore()}
-function bestRank(r){return Object.entries(r.ranks||{}).filter(([,v])=>v.population>=10&&v.top_percent<=20).sort((a,b)=>a[1].top_percent-b[1].top_percent||a[0].localeCompare(b[0]))[0]}
+function bestRank(r){return Object.entries(r.ranks||{}).filter(([,v])=>v.population>=10&&v.top_percent<=10).sort((a,b)=>a[1].top_percent-b[1].top_percent||a[0].localeCompare(b[0]))[0]}
 const IMPACT_BADGES=new Set(["Pillar of KServe","Review Champion","Community Mentor","Master Architect","Release Champion"]);
 function profileMode(r){
  if(r.newcomer)return "journey";
