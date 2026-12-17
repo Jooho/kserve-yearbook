@@ -51,7 +51,7 @@ for(const id of ["linkedin-open","copy-png","copy-link","share-caption","copy-ca
  assert.ok(!app.includes('#'+id),id+" should not have stale app handlers");
 }
 assert.match(ui,/<a id="linkedin-share"[^>]+target="_blank"[^>]+aria-disabled="true"/);
-assert.match(ui,/photo icon \(Add media\)/);
+assert.match(ui,/Attach your downloaded PNG using LinkedIn’s photo icon/);
 assert.match(app,/link.href=YearbookShare.linkedinURL\(shareSnapshot.caption\)/);
 assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,1,"PNG downloads only from the explicit download button");
 assert.doesNotMatch(app,/window\.open\(|navigator\.clipboard|copyPNG/);
