@@ -28,7 +28,7 @@ async function render(){
    if(!blob)throw Error("PNG encoding failed");
    let url=YearbookShare.personalURL(location.href,s.login),name=YearbookShare.filename(data.meta.year,s.login);
    shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url,YearbookPoster.profileMode(s))};
-   $("#download").disabled=false;$("#copy-post-links").disabled=false;
+   $("#download").disabled=false;$("#copy-yearbook-link").disabled=false;
    const share=$("#linkedin-share");share.href=YearbookShare.linkedinURL(YearbookShare.splitCaption(shareSnapshot.caption).body);share.setAttribute("aria-disabled","false");
    try{if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
     shareSnapshot.file=new File([blob],name,{type:"image/png"});
@@ -77,7 +77,7 @@ async function load(){
 async function copy(s){try{await navigator.clipboard.writeText(s);shareStatus.textContent="Copied."}catch(e){shareStatus.textContent="Clipboard unavailable. Select and copy this text: "+s}}
 $("#lookup").addEventListener("submit",e=>{e.preventDefault();lookup($("#handle").value)});
 function resetShare(){
- shareSnapshot=null;$("#download").disabled=true;$("#native-share").hidden=true;$("#copy-post-links").disabled=true;
+ shareSnapshot=null;$("#download").disabled=true;$("#native-share").hidden=true;$("#copy-yearbook-link").disabled=true;
  const share=$("#linkedin-share");share.removeAttribute("href");share.setAttribute("aria-disabled","true");
 }
 function downloadPNG(snapshot){
@@ -87,7 +87,7 @@ function downloadPNG(snapshot){
 }
 $("#download").addEventListener("click",()=>{if(downloadPNG(shareSnapshot))shareStatus.textContent="Your PNG download is ready."});
 $("#linkedin-share").addEventListener("click",e=>{if(!shareSnapshot)e.preventDefault()});
-$("#copy-post-links").addEventListener("click",()=>{if(shareSnapshot)copy(YearbookShare.splitCaption(shareSnapshot.caption).links)});
+$("#copy-yearbook-link").addEventListener("click",()=>{if(shareSnapshot)copy(shareSnapshot.url)});
 $("#native-share").addEventListener("click",async()=>{
  const snapshot=shareSnapshot;if(!snapshot?.file)return;
  try{await navigator.share({files:[snapshot.file],title:"KServe Yearbook",text:snapshot.caption});}

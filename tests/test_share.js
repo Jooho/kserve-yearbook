@@ -55,4 +55,7 @@ assert.match(ui,/<a id="linkedin-share"[^>]+target="_blank"/);
 assert.match(app,/share\.href=YearbookShare\.linkedinURL\(YearbookShare\.splitCaption\(shareSnapshot\.caption\)\.body\)/);
 assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,1,"PNG downloads only from explicit download button");
 assert.doesNotMatch(app,/ClipboardItem|copyImage\(/);
-console.log("Twenty-one image-first sharing and simplified UI assertions passed");
+assert.match(ui, /id="copy-yearbook-link"[^>]*>Copy Yearbook link</);
+assert.match(app, /\$\("#copy-yearbook-link"\)\.addEventListener\("click",\(\)=>\{if\(shareSnapshot\)copy\(shareSnapshot\.url\)\}\)/);
+assert.equal(new URL(clean).href,"https://jooho.github.io/kserve-yearbook/?user=Jooho");
+console.log("Twenty-four image-first sharing and simplified UI assertions passed");
