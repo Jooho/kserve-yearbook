@@ -1,0 +1,17 @@
+{
+  "repositories": ["kserve/kserve", "kserve/website", "kserve/community"],
+  "components": {
+    "LLM inference": ["(?i)llminferenceservice|llm_inference|llm-inference|llmisvc"],
+    "Gateway & routing": ["(?i)gateway|httproute|inferencepool|router"],
+    "InferenceService": ["(?i)inferenceservice|inference_service"],
+    "Model runtimes": ["(?i)servingruntime|modelserver|model_server|runtime"],
+    "Storage": ["(?i)storage|model.download"],
+    "Python SDK": ["(?i)^python/|sdk"],
+    "Controllers & APIs": ["(?i)^pkg/(controller|apis)|^api/"],
+    "Observability": ["(?i)metrics|observability|tracing|telemetry"],
+    "Tests & quality": ["(?i)(^|/)(test|tests|e2e)(/|$)|_test\\.go$|test_.*\\.py$"],
+    "Infrastructure": ["(?i)^\\.github/|^config/|^charts/|^hack/|dockerfile|makefile"],
+    "Documentation": ["(?i)^docs/|^examples/|^website/|\\.mdx?$"],
+    "Community": ["(?i)maintainers|membership|governance|contributing"]
+  }
+}

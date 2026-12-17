@@ -1,0 +1,138 @@
+name: Build and publish annual Yearbook
+on:
+  schedule:
+    - cron: '0 12 1 12 *'
+    # Lightweight repository activity, not a data refresh. See README.
+    - cron: '17 12 1 1-11 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Year (defaults to current UTC year)'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/yearbook.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: yearbook-${{ github.event.schedule == '17 12 1 1-11 *' && 'heartbeat' || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    if: github.event_name == 'schedule' && github.event.schedule == '17 12 1 1-11 *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Keep annual schedule active without touching source
+        run: |
+          set -euo pipefail
+          branch=yearbook-automation-heartbeat
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "$branch"
+            git switch -c "$branch" FETCH_HEAD
+          else
+            status=$?
+            test "$status" = 2
+            git switch --orphan "$branch"
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          date -u +%Y-%m-%d > heartbeat.txt
+          git add heartbeat.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Maintain annual schedule"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+  build:
+    if: github.event_name != 'schedule' || github.event.schedule == '0 12 1 12 *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    permissions:
+      contents: read
+    outputs:
+      year: ${{ steps.edition.outputs.year }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REQUESTED_YEAR: ${{ inputs.year }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test
+        run: make test
+      - name: Collect current snapshot
+        id: edition
+        run: |
+          set -euo pipefail
+          year="${REQUESTED_YEAR:-$(date -u +%Y)}"
+          [[ "$year" =~ ^[0-9]{4}$ ]]
+          # Avoid replacing the live current edition with a past edition by mistake.
+          test "$year" = "$(date -u +%Y)"
+          python3 collector/collect.py --year "$year"
+          echo "year=$year" >> "$GITHUB_OUTPUT"
+      - name: Restore minimal historical archives
+        run: |
+          set -euo pipefail
+          mkdir -p site/data/history
+          tags=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          while read -r tag; do
+            [[ "$tag" =~ ^yearbook-[0-9]{4}$ ]] || continue
+            y="${tag#yearbook-}"
+            test "$y" != "${{ steps.edition.outputs.year }}" || continue
+            gh release download "$tag" --pattern history.json --output "site/data/history/$y.json"
+          done <<< "$tags"
+          cp build/history.json "site/data/history/${{ steps.edition.outputs.year }}.json"
+          python3 -c 'import json,pathlib; p=pathlib.Path("site/data/history"); (p/"index.json").write_text(json.dumps(sorted((f.stem for f in p.glob("????.json")),reverse=True)))'
+          python3 -c 'import json; d=json.load(open("site/data/edition.json")); assert d["people"] and not d["meta"]["demo"]'
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: annual-history
+          path: build/history.json
+          retention-days: 7
+
+  archive:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      YEAR: ${{ needs.build.outputs.year }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: annual-history
+      - name: Preserve only cohort, top 20 boards and annual totals
+        run: |
+          set -euo pipefail
+          tag="yearbook-$YEAR"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" history.json --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" history.json --target "$GITHUB_SHA" --title "KServe Yearbook $YEAR" --notes "Minimal public annual history snapshot." --repo "$GITHUB_REPOSITORY"
+          fi
+
+  deploy:
+    needs: [build, archive]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: deployment

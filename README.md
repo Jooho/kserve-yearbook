@@ -1,2 +1,51 @@
-# kserve-yearbook
-Celebrating the people and contributions behind KServe, one year at a time.
+# KServe Yearbook
+
+**Every contribution counts. Every contributor belongs.**
+
+An independent community prototype celebrating the people behind KServe. It is not an official KServe service until the community approves it.
+
+- A single static page with GitHub-handle lookup, **My Journey** and **My Impact**.
+- A 1080 × 1350 PNG generated locally in the browser; no accounts, backend, image archive, or AI service.
+- New contributor cohort, top 20 merged-PR authors and reviewers, and annual project totals.
+- Annual December 1 UTC snapshot and direct Pages deployment, with manual refresh support.
+
+## Quick start
+
+Python 3.10+, Node.js (syntax checks only), Git and a GitHub API token for collection. The frontend has no npm dependencies.
+
+```sh
+make test
+make demo
+make preview
+# open http://localhost:8080/?user=new-contributor
+# or: ?user=demo-maintainer&view=impact
+```
+
+The demo is explicitly labelled and fictional. Never publish demo data. For actual data, run `GH_TOKEN=... make collect` (use an environment-provided credential, not a token committed to source).
+
+## GitHub Pages
+
+Set Settings → Pages → Source → GitHub Actions. Run **Build and publish annual Yearbook** manually or wait for the annual schedule. The first workflow commit also triggers the initial build. The schedule collects from January 1 UTC to runtime, not the entire future year; the cutoff is displayed. Manual refresh replaces this year's snapshot. An optional year input accepts the current year only so the current site is not accidentally replaced by historical data.
+
+The GitHub Actions token is read-only during collection/build, `contents: write` only in archive/heartbeat jobs, and `pages: write` plus `id-token: write` only in deploy. No bot app, PAT, automated PR, or main-branch write is needed. The release archive is `yearbook-YYYY/history.json`. Only the cohort, two top-20 boards, project totals, and edition metadata are retained across years. The site's current-edition personal JSON is replaced annually. PNGs are never stored. Historical personal links are not guaranteed to remain reconstructible.
+
+GitHub may disable schedules after 60 days without repository activity. A lightweight monthly scheduled heartbeat writes only a date to the dedicated `yearbook-automation-heartbeat` branch (not main); it does not collect or deploy, and cannot guarantee availability if GitHub suspends schedules for other reasons. Remove it if the repository has another verified keepalive mechanism.
+
+## Metrics and safeguards
+
+The configured scope is kserve/kserve, kserve/website, kserve/community. The first observed merged PR across those repositories determines the newcomer cohort; that is not a claim about all prior forms of contribution. Historical PR metadata is read to identify that cohort but not retained. Current-year merged and opened PRs use their respective timestamps. Reviews count unique reviewer–PR pairs with submitted reviews or positive Prow commands, excluding bots/self-reviews. Prow commands indicate review participation, not proof of maintainer authority. Review credits are not a proxy for quality. New authors reviewed is not a claim of mentorship. Component matches use configurable path patterns. Tied ranking is competition ranking; boards use handle as deterministic tie-break for the top 20 display. Rank applies only to active participants in the named metric.
+
+Release credits are conservative: each in-year merge is associated with the first in-window stable release whose Git tag contains that merge commit. If Git reachability cannot be verified, release credits are hidden. Backports are identifiable as separate PRs; this MVP counts them as such rather than asserting patch equivalence. Cross-repo PRs are distinct.
+
+The collector fails rather than publishing partial GraphQL results or empty data. The static browser UI never receives API credentials. Only public GitHub activity is used. Profile pictures are fetched on demand with initials fallback. Test fixtures are fictional and ignored by deployment.
+
+## Structure
+
+- `collector/config.json`: repositories and file-path component mapping
+- `collector/collect.py`: paginated GitHub GraphQL and release collection
+- `collector/aggregate.py`: deterministic metrics, badges and leaderboard
+- `site/`: single-page HTML/CSS/JS and canvas PNG renderer
+- `tests/`: pure analytics unit tests and local demo
+- `.github/workflows/yearbook.yml`: annual build, archive and Pages deployment
+
+Apache-2.0. KServe naming is used for the community prototype; official branding and transfer require community approval.

@@ -1,0 +1,22 @@
+"""Fictional demo fixture only. Never included in the production workflow."""
+import json
+from pathlib import Path
+from datetime import datetime,timezone
+ROOT=Path(__file__).resolve().parents[1]
+year=datetime.now(timezone.utc).year
+def profile(login,name,new,merged,reviewed,weeks,collab,areas,badges):
+    return dict(id="demo-"+login,login=login,name=name,avatar=None,newcomer=new,
+      stats=dict(merged=merged,opened=merged+1,reviewed=reviewed,approved=reviewed//2,issues=1,weeks=weeks,releases=2 if merged>10 else 0,collaborators=collab,newcomers=4 if not new else 0,additions=0,deletions=0),
+      ranks={"reviewed":{"rank":3,"population":150,"top_percent":2}} if not new else {},
+      badges=badges,components=[{"name":a,"count":c} for a,c in areas],
+      collaborators=[{"login":"sample-reviewer","count":3},{"login":"demo-builder","count":2}],first={"date":f"{year}-04-12T00:00:00Z" if new else f"{year-2}-03-14T00:00:00Z","title":"Improve model-serving examples and add a regression test","url":"https://github.com/kserve/kserve","repo":"kserve/kserve"},first_reviewer="sample-reviewer")
+people=[
+profile("new-contributor","Alex Morgan",True,3,1,7,5,[("Documentation",2),("Tests & quality",1)],["First Step","Knowledge Keeper","Sharp Eyes"]),
+profile("demo-maintainer","Taylor Chen",False,86,312,43,65,[("LLM inference",128),("Gateway & routing",64),("Controllers & APIs",41)],["Review Champion","Inference Builder","Helping Hand"]),
+profile("sample-reviewer","Sam Rivera",True,2,8,12,9,[("Infrastructure",5)],["First Step","Sharp Eyes"])]
+def board(m):return [{"login":p["login"],"name":p["name"],"rank":i+1,"count":p["stats"][m]} for i,p in enumerate(sorted(people,key=lambda p:-p["stats"][m]))]
+d={"meta":{"schema":1,"year":year,"from":f"{year}-01-01T00:00:00Z","as_of":datetime.now(timezone.utc).isoformat(),"repositories":["kserve/kserve","kserve/website","kserve/community"],"demo":True},
+ "community":{"contributors":len(people),"newcomers":2,"merged":91,"reviewed":321,"release_data_available":True,
+  "review_definition":"Demo only.","newcomer_definition":"Demo only."},"people":people,"boards":{"merged":board("merged"),"reviewed":board("reviewed")}}
+path=ROOT/"site/data";path.mkdir(parents=True,exist_ok=True);(path/"edition.json").write_text(json.dumps(d))
+(path/"history").mkdir(exist_ok=True);(path/"history/index.json").write_text("[]")
