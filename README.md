@@ -33,11 +33,17 @@ GitHub may disable schedules after 60 days without repository activity. A lightw
 
 ## Metrics and safeguards
 
-The configured scope is kserve/kserve, kserve/website, kserve/community. The first observed merged PR across those repositories determines the newcomer cohort; that is not a claim about all prior forms of contribution. Historical PR metadata is read to identify that cohort but not retained. Current-year merged and opened PRs use their respective timestamps. Reviews count unique reviewer–PR pairs with submitted reviews or positive Prow commands, excluding bots/self-reviews. Prow commands indicate review participation, not proof of maintainer authority. Review credits are not a proxy for quality. New authors reviewed is not a claim of mentorship. Component matches use configurable path patterns. Tied ranking is competition ranking; top-percent awards use the entire tie group (conservative), and boards use handle as deterministic tie-break for the top 20 display. Rank applies only to active participants in the named metric.
+The configured scope is kserve/kserve, kserve/website, kserve/community. The first observed merged PR across those repositories determines the newcomer cohort; that is not a claim about all prior forms of contribution. Historical PR metadata is read to identify that cohort but not retained. Current-year merged and opened PRs use their respective timestamps. Reviews count unique reviewer–PR pairs with submitted reviews or positive Prow commands, excluding bots/self-reviews. Prow commands indicate review participation, not proof of maintainer authority. Review credits are not a proxy for quality. New authors reviewed is not proof of mentorship; it is a transparent proxy for the celebratory Community Mentor badge. Component matches use configurable path patterns. Tied ranking is competition ranking; top-percent awards use the entire tie group (conservative), and boards use handle as deterministic tie-break for the top 20 display. Rank applies only to active participants in the named metric.
 
 Release credits are conservative: each in-year merge is associated with the first in-window stable release whose Git tag contains that merge commit. If Git reachability cannot be verified, release credits are hidden. Backports are identifiable as separate PRs; this MVP counts them as such rather than asserting patch equivalence. Cross-repo PRs are distinct.
 
 The collector fails rather than publishing partial GraphQL results or empty data. The static browser UI never receives API credentials. Only public GitHub activity is used. Profile pictures are fetched on demand with initials fallback. Test fixtures are fictional and ignored by deployment.
+
+## Achievement rules
+
+The 12 named achievement rules (plus Open Source Explorer participation fallback) live in `collector/achievements.py`. They are exported to the current edition as a public catalog and displayed on the website. Every earned badge is displayed in the personal view; the first three in catalog priority order appear on the share PNG. Titles are playful activity recognitions, not formal governance roles, verified expertise, or a quality score.
+
+Bug Hunter is based on bug-labelled issues opened or bug-labelled PRs merged in the period, using the labels visible at collection time (not historical label events). Master Architect uses merged PR file-path categories as a proxy for architectural work. Release Champion requires verified release reachability. Rank-based awards use conservative tie handling. All criteria are deterministic and can be reviewed or updated before a subsequent annual edition.
 
 ## Structure
 

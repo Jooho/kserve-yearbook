@@ -12,7 +12,8 @@ function lookup(login,scroll=true){
  selected=r;$("#handle").value=r.login;status.textContent="Your year is ready.";$("#result").hidden=false;
  $("#result-title").textContent=r.name||r.login;
  $("#result-summary").textContent="@"+r.login+" · "+(r.newcomer?"First merged PR in "+data.meta.year:"KServe contributor");
- const b=$("#badge-list");b.replaceChildren(...r.badges.map(v=>el("span",v)));
+ const rules=new Map((data.achievement_rules||[]).map(v=>[v.name,v]));
+ const b=$("#badge-list");b.replaceChildren(...r.badges.map(v=>{const rule=rules.get(v),badge=el("span",(rule?.icon?rule.icon+" ":"")+v);if(rule)badge.title=rule.rule;return badge}));
  setURL();render();if(scroll)$("#result").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function setURL(){if(!selected)return;const url=new URL(location.href);url.searchParams.set("user",selected.login);url.searchParams.set("view",mode);url.hash="";history.replaceState(null,"",url)}
@@ -21,7 +22,7 @@ async function render(){
  const serial=++renderCounter;$("#download").disabled=true;shareStatus.textContent="";
  $("#journey").setAttribute("aria-pressed",String(mode==="journey"));$("#impact").setAttribute("aria-pressed",String(mode==="impact"));
  const s=selected;try{
-  const ok=await YearbookPoster.draw($("#poster"),s,data.meta,mode,data.community,()=>serial===renderCounter);
+  const ok=await YearbookPoster.draw($("#poster"),s,data.meta,mode,data.community,()=>serial===renderCounter,data.people,undefined,data.achievement_rules);
   if(ok){$("#download").disabled=false;$("#poster").setAttribute("aria-label",s.name+" "+mode+" poster: "+s.stats.merged+" merged PRs and "+s.stats.reviewed+" reviewed PRs.");}
  }catch(e){shareStatus.textContent="Could not render the card. Please try again.";console.error(e)}
 }
@@ -31,6 +32,7 @@ function personButton(p){const b=el("button",undefined,"person");b.type="button"
 function showBoard(id,people){const list=$(id);list.replaceChildren();for(const p of people){const li=el("li"),b=el("button");b.type="button";b.append(el("span",String(p.rank).padStart(2,"0"),"rank"),el("span",p.name||p.login,"name"),el("strong",fmt(p.count)));b.addEventListener("click",()=>lookup(p.login));li.append(b);list.append(li)}if(!people.length)list.append(el("li","No qualifying activity in this edition."))}
 function showEdition(){
  const m=data.meta,c=data.community;
+ $("#achievement-rules").replaceChildren(...(data.achievement_rules||[]).map(v=>{const item=el("div",undefined,"achievement-rule");item.append(el("strong",v.icon+" "+v.name),el("p",v.rule));return item}));
  $("#hero-year").textContent=String(m.year);$("#edition").textContent="KServe community · "+m.year+" edition"+(m.demo?" · DEMO":"");document.title="KServe Yearbook "+m.year;
  $("#scope").textContent=m.repositories.length+" repositories · "+m.from.slice(0,10)+" to "+m.as_of.slice(0,10)+" UTC"+(c.stable_releases!==undefined?" · "+fmt(c.stable_releases)+" stable releases":"");
  $("#class-title").textContent="Class of "+m.year;

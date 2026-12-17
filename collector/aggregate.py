@@ -2,6 +2,13 @@
 from collections import Counter, defaultdict
 import math
 import re
+from achievements import award, catalog
+
+CORE_AREAS = {"Controllers & APIs", "InferenceService", "LLM inference", "Gateway & routing", "Model runtimes"}
+BUG_LABEL = re.compile(r"^(?:(?:kind|type)[/: -]+)?bug$", re.I)
+
+def bug_labelled(item):
+    return any(BUG_LABEL.fullmatch(label.strip()) for label in item.get("labels", []))
 
 COMMAND = re.compile(r"^\s*/(?:lgtm|approve)(?:\s*$|\s+[^\r\n]+$)", re.M | re.I)
 CANCEL = re.compile(r"^\s*/(?:lgtm|approve)\s+cancel\s*$", re.M | re.I)
@@ -35,7 +42,8 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
         p = profiles.setdefault(uid, dict(id=uid, login=actor["login"], name=actor.get("name") or actor["login"],
              avatar=actor.get("avatar"), merged=set(), opened=set(), reviewed=set(), approved=set(), issues=set(),
              weeks=set(), collaborators=Counter(), newcomers=set(), components=Counter(), releases=set(),
-             additions=0, deletions=0, first_reviewer=None, earliest_activity=None))
+             additions=0, deletions=0, first_reviewer=None, earliest_activity=None,
+             bug_reports=set(), bug_fixes=set(), architecture_prs=set(), architecture_areas=set()))
         return p
     def activity(p, date):
         if not p or not in_year(date):
@@ -64,6 +72,11 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
         if a and in_year(pr.get("merged")):
             a["merged"].add(key); activity(a, pr["merged"]); a["components"].update(areas)
             a["additions"] += pr.get("additions", 0); a["deletions"] += pr.get("deletions", 0)
+            if bug_labelled(pr):
+                a["bug_fixes"].add(key)
+            core = set(areas) & CORE_AREAS
+            if core:
+                a["architecture_prs"].add(key); a["architecture_areas"].update(core)
             if pr.get("release"):
                 a["releases"].add(pr["release"])
         reviewers = {}
@@ -101,12 +114,13 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
     for issue in issues:
         if in_year(issue.get("created")) and human(issue.get("author")):
             p = remember(issue["author"]); p["issues"].add(issue["key"]); activity(p, issue["created"])
+            if bug_labelled(issue): p["bug_reports"].add(issue["key"])
     rows = []
     for uid,p in profiles.items():
         if not p["weeks"]:
             continue
         f = first.get(uid)
-        metrics = {k:len(p[k]) for k in ("merged","opened","reviewed","approved","issues","weeks","releases")}
+        metrics = {k:len(p[k]) for k in ("merged","opened","reviewed","approved","issues","weeks","releases","bug_reports","bug_fixes","architecture_prs","architecture_areas")}
         metrics.update(collaborators=len(p["collaborators"]), newcomers=len(p["newcomers"]), additions=p["additions"], deletions=p["deletions"])
         row = {k:p[k] for k in ("id","login","name","avatar","earliest_activity","first_reviewer")}
         row.update(stats=metrics, first={"date":f["merged"],"title":f["title"],"url":f["url"],"repo":f["repo"]} if f else None,
@@ -124,20 +138,7 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
             rank=ranks[r["stats"][metric]]
             r["ranks"][metric]={"rank":rank,"population":len(eligible),"top_percent":percentiles[r["stats"][metric]]}
     for r in rows:
-        s=r["stats"]; ranks=r["ranks"]; badges=[]
-        if r["newcomer"]: badges.append("First Step")
-        if s["reviewed"] and ranks["reviewed"]["population"]>=10 and ranks["reviewed"]["top_percent"]<=10: badges.append("Review Champion")
-        if s["merged"] and ranks["merged"]["population"]>=10 and ranks["merged"]["top_percent"]<=10: badges.append("Inference Builder")
-        if s["newcomers"]>=3: badges.append("Helping Hand")
-        if s["weeks"]>=30: badges.append("Constant Force")
-        if len(r["components"])>=3: badges.append("Bridge Builder")
-        if any(c["name"]=="Documentation" and c["count"]>=1 for c in r["components"]): badges.append("Knowledge Keeper")
-        if any(c["name"]=="Tests & quality" and c["count"]>=1 for c in r["components"]): badges.append("Quality Guardian")
-        if s["releases"]: badges.append("Release Builder")
-        if s["reviewed"]: badges.append("Sharp Eyes")
-        if s["merged"]: badges.append("Code Builder")
-        if s["issues"]: badges.append("Problem Finder")
-        r["badges"]=list(dict.fromkeys(badges)) or ["Open Source Explorer"]
+        r["badges"] = award(r, releases_available)
     def board(metric):
         eligible=sorted((r for r in rows if r["stats"][metric]),key=lambda r:(-r["stats"][metric],r["login"].lower()))
         return [{"id":r["id"],"login":r["login"],"name":r["name"],"avatar":r["avatar"],"count":r["stats"][metric],"rank":r["ranks"][metric]["rank"]} for r in eligible[:20]]
@@ -145,4 +146,4 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
                "review_definition":"Unique reviewer–PR pairs with a submitted review or positive Prow command; excludes self-reviews and bots.",
                "newcomer_definition":"First observed merged PR in configured repositories, not necessarily first open-source contribution.",
                "release_data_available":releases_available}
-    return {"people":rows,"community":community,"boards":{"merged":board("merged"),"reviewed":board("reviewed")}}
+    return {"people":rows,"community":community,"achievement_rules":catalog(),"boards":{"merged":board("merged"),"reviewed":board("reviewed")}}

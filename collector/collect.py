@@ -11,7 +11,7 @@ ACTOR = "login avatarUrl ... on User { id name } __typename"
 PAGE = "pageInfo { hasNextPage endCursor }"
 REVIEW = f"author {{ {ACTOR} }} submittedAt state"
 COMMENT = f"author {{ {ACTOR} }} createdAt body"
-FIELDS = {"reviews": REVIEW, "comments": COMMENT, "files": "path"}
+FIELDS = {"reviews": REVIEW, "comments": COMMENT, "files": "path", "labels": "name"}
 
 def actor(a):
     if not a: return None
@@ -61,10 +61,10 @@ def pages(api, repo, field, selection, order=""):
         if not p["pageInfo"]["hasNextPage"]: break
         cursor=p["pageInfo"]["endCursor"]
 
-def remaining(api, node_id, field, conn):
+def remaining(api, node_id, field, conn, node_type="PullRequest"):
     nodes=list(conn["nodes"])
     while conn["pageInfo"]["hasNextPage"]:
-        q=f"""query($id:ID!,$cursor:String) {{ node(id:$id) {{ ... on PullRequest {{
+        q=f"""query($id:ID!,$cursor:String) {{ node(id:$id) {{ ... on {node_type} {{
           {field}(first:100,after:$cursor) {{ nodes {{ {FIELDS[field]} }} {PAGE} }}
         }} }} }}"""
         data=api.query(q,{"id":node_id,"cursor":conn["pageInfo"]["endCursor"]})
@@ -85,6 +85,7 @@ def enrich(api, prs):
             if not n: raise RuntimeError(f"Missing PR {pr['key']}")
             pr.update(additions=n["additions"],deletions=n["deletions"])
             pr["files"]=[x["path"] for x in remaining(api,pr["id"],"files",n["files"])]
+            pr["labels"]=[x["name"] for x in remaining(api,pr["id"],"labels",n["labels"])]
             pr["reviews"]=[{"actor":actor(e["author"]),"date":e["submittedAt"],"state":e["state"]} for e in remaining(api,pr["id"],"reviews",n["reviews"])]
             pr["comments"]=[{"actor":actor(e["author"]),"date":e["createdAt"],"body":e["body"]} for e in remaining(api,pr["id"],"comments",n["comments"])]
         if i%80==0: print(f"Enriched {min(i+8,len(prs))}/{len(prs)} PRs",flush=True)
@@ -129,9 +130,9 @@ def collect(api, config, start, end, with_releases=True):
         enrich(api,relevant)
         prs.extend(repo_prs)
         # Descending issue creation means pagination can stop once before this edition.
-        for n in pages(api,repo,"issues",f"number createdAt author {{ {ACTOR} }}",",orderBy:{field:CREATED_AT,direction:DESC}"):
+        for n in pages(api,repo,"issues",f"id number createdAt author {{ {ACTOR} }} labels(first:40) {{ nodes {{ name }} {PAGE} }}",",orderBy:{field:CREATED_AT,direction:DESC}"):
             if n["createdAt"]<start: break
-            if n["createdAt"]<=end: issues.append(dict(key=f"{repo}#{n['number']}",created=n["createdAt"],author=actor(n["author"])))
+            if n["createdAt"]<=end: issues.append(dict(key=f"{repo}#{n['number']}",created=n["createdAt"],author=actor(n["author"]),labels=[x["name"] for x in remaining(api,n["id"],"labels",n["labels"],"Issue")]))
         if with_releases:
             releases=[r for r in pages(api,repo,"releases","tagName publishedAt isDraft isPrerelease")
                       if r["publishedAt"] and start<=r["publishedAt"]<=end and not r["isDraft"] and not r["isPrerelease"]]
