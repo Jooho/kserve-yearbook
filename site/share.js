@@ -10,11 +10,15 @@ function personalURL(pageURL,login){
 }
 function linkedinURL(message){
  // Open the normal composer, not LinkedIn's link-only sharing dialog.
- // Text prefill is best effort; the user attaches the downloaded PNG.
+ // Text prefill is best effort; the user attaches the copied PNG.
  const endpoint=new URL("https://www.linkedin.com/feed/");
  endpoint.searchParams.set("shareActive","true");
  if(message)endpoint.searchParams.set("text",message);
  return endpoint.href;
+}
+async function copyPNG(blob,clipboard,Item){
+ if(!blob||blob.type!=="image/png"||!clipboard?.write||typeof Item!=="function")throw new Error("PNG clipboard unavailable");
+ await clipboard.write([new Item({"image/png":blob})]);
 }
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
 function caption(meta,person,link,mode){
@@ -37,5 +41,5 @@ function caption(meta,person,link,mode){
  if(meta.demo)lines.unshift("Demo card — fictional data.");
  return lines.join("\n\n");
 }
-window.YearbookShare={personalURL,linkedinURL,filename,caption};
+window.YearbookShare={personalURL,linkedinURL,copyPNG,filename,caption};
 })();

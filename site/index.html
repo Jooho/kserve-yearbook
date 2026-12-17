@@ -29,7 +29,7 @@
 </section>
 <section class="result section" id="result" hidden aria-labelledby="result-title">
  <div class="section-heading"><div><div class="eyebrow">Your edition</div><h2 id="result-title">Your story</h2><p id="result-summary"></p></div></div>
- <div class="result-grid"><div class="poster-frame"><canvas id="poster" width="1080" height="1350" role="img" aria-label="Personal contribution poster"></canvas></div><aside class="result-aside"><h3>Take your story with you.</h3><p>Celebrate your contribution with a high-resolution, LinkedIn-ready poster. <a href="https://www.cncf.io/projects/kserve/" target="_blank" rel="noopener noreferrer">Explore KServe on CNCF ↗</a></p><button id="download" class="primary" type="button" disabled>Download PNG <span>↓</span></button><a id="linkedin-share" class="primary linkedin-share" target="_blank" rel="noopener noreferrer" aria-disabled="true">Share on LinkedIn <span aria-hidden="true">↗</span></a><p class="small share-help">Download your PNG and open LinkedIn. Your caption and Yearbook link are prefilled where supported. Close any link preview (×), then attach the PNG using the photo button.</p><button id="native-share" class="secondary" type="button" hidden>Share via device <span>↗</span></button><button id="copy-yearbook-link" class="secondary" type="button" disabled>Copy Yearbook link</button><p class="status" id="share-status" role="status"></p><h4 class="achievement-heading">Your achievements</h4><div id="badge-list" class="badge-list"></div><p class="small"><a href="#achievement-catalog">How achievements are awarded</a></p><p class="small" id="poster-note">1080 × 1350 · PNG</p></aside></div>
+ <div class="result-grid"><div class="poster-frame"><canvas id="poster" width="1080" height="1350" role="img" aria-label="Personal contribution poster"></canvas></div><aside class="result-aside"><h3>Take your story with you.</h3><p>Celebrate your contribution with a high-resolution, LinkedIn-ready poster. <a href="https://www.cncf.io/projects/kserve/" target="_blank" rel="noopener noreferrer">Explore KServe on CNCF ↗</a></p><button id="download" class="primary" type="button" disabled>Download PNG <span>↓</span></button><button id="linkedin-share" class="primary linkedin-share" type="button" disabled>Share on LinkedIn <span aria-hidden="true">↗</span></button><p class="small share-help">Copy your card, then continue to LinkedIn to share your story.</p><button id="native-share" class="secondary" type="button" hidden>Share via device <span>↗</span></button><button id="copy-yearbook-link" class="secondary" type="button" disabled>Copy Yearbook link</button><p class="status" id="share-status" role="status"></p><h4 class="achievement-heading">Your achievements</h4><div id="badge-list" class="badge-list"></div><p class="small"><a href="#achievement-catalog">How achievements are awarded</a></p><p class="small" id="poster-note">1080 × 1350 · PNG</p></aside></div>
 </section>
 <section class="section community" id="community">
  <div class="section-heading"><div><div class="eyebrow">A community, not just code</div><h2>Our year together.</h2></div><p id="scope">Public KServe repositories</p></div>
@@ -48,6 +48,19 @@
  <div class="section-heading"><div><div class="eyebrow">The community over time</div><h2>Past editions.</h2></div><p>New contributors, leading contributors, and annual milestones.</p></div><div id="history-list"></div>
  <details class="method"><summary>How we count contributions</summary><p id="method-text"></p><p>Rankings measure specific activity counts, not code quality or overall contribution value. Bots and self-reviews are excluded. A review counts once per person and PR. Newcomers are identified by their first observed merged PR in the configured repositories.</p><p>Personal card data is available for the current edition only. The archive retains the annual cohort, top 20 code and review contributors, and totals.</p></details>
 </section>
+<dialog id="linkedin-dialog" class="share-dialog" aria-labelledby="share-dialog-title">
+ <div class="share-dialog-layout">
+  <img id="share-dialog-preview" alt="Your Yearbook image" width="216" height="270">
+  <div class="share-dialog-copy">
+   <h2 id="share-dialog-title">Ready to share your year?</h2>
+   <p id="share-dialog-status" role="status" aria-live="polite">Copying your image…</p>
+   <p class="small" id="share-dialog-hint" hidden>Keep the Yearbook link in your post. If LinkedIn displays a link preview, dismiss it before attaching your image.</p>
+   <a class="primary linkedin-share" id="share-dialog-continue" target="_blank" rel="noopener noreferrer" aria-disabled="true" hidden>Continue to LinkedIn ↗</a>
+   <button class="secondary" type="button" id="share-dialog-download" hidden>Download PNG ↓</button>
+   <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+  </div>
+ </div>
+</dialog>
 </main>
 <footer><span>Independent community yearbook · Not an official CNCF publication.</span><a href="https://kserve.github.io/website/">KServe website ↗</a><a href="https://www.cncf.io/projects/kserve/">CNCF project ↗</a></footer>
 </body></html>

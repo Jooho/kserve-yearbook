@@ -50,11 +50,27 @@ for(const id of ["linkedin-open","copy-png","copy-link","share-caption","copy-ca
  assert.ok(!ui.includes('id="'+id+'"'),id+" should not be in sharing UI");
  assert.ok(!app.includes('#'+id),id+" should not have stale app handlers");
 }
-assert.match(ui,/<a id="linkedin-share"[^>]+target="_blank"/);
-assert.match(app,/share\.href=YearbookShare\.linkedinURL\(shareSnapshot\.caption\)/);
-assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,1,"PNG downloads only from explicit download button");
-assert.doesNotMatch(app,/ClipboardItem|copyImage\(/);
+assert.match(ui,/<button id="linkedin-share"[^>]+disabled/);
+assert.match(ui,/<a [^>]+id="share-dialog-continue"[^>]+target="_blank"/);
+assert.match(app,/dialogContinue\.href=YearbookShare\.linkedinURL\(snapshot\.caption\)/);
+assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,2,"PNG downloads only from explicit download buttons");
+assert.doesNotMatch(app,/window\.open\(/);
+assert.match(app,/await YearbookShare\.copyPNG/);
+assert.ok(app.indexOf("await YearbookShare.copyPNG") < app.indexOf("dialogContinue.href=YearbookShare.linkedinURL"));
 assert.match(ui, /id="copy-yearbook-link"[^>]*>Copy Yearbook link</);
 assert.match(app, /\$\("#copy-yearbook-link"\)\.addEventListener\("click",\(\)=>\{if\(shareSnapshot\)copy\(shareSnapshot\.url\)\}\)/);
 assert.equal(new URL(clean).href,"https://jooho.github.io/kserve-yearbook/?user=Jooho");
-console.log("Twenty-three image-first sharing and simplified UI assertions passed");
+console.log("Sharing UI and link tests passed");
+(async()=>{
+ const blob=new Blob(["test"],{type:"image/png"}),{copyPNG}=window.YearbookShare;
+ class Item{constructor(types){this.types=types}}
+ let items;
+ await copyPNG(blob,{write:async value=>{items=value}},Item);
+ assert.equal(items.length,1);
+ assert.equal(items[0].types["image/png"],blob);
+ await assert.rejects(copyPNG(blob,{},Item),/clipboard unavailable/);
+ await assert.rejects(copyPNG(blob,{write:async()=>{throw Error("Permission denied")}},Item),/Permission denied/);
+ await assert.rejects(copyPNG(new Blob(),{write:async()=>{}},Item),/clipboard unavailable/);
+ console.log("Five PNG clipboard assertions passed");
+})().catch(error=>{console.error(error);process.exitCode=1});
+
