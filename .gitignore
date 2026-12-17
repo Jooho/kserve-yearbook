@@ -3,4 +3,3 @@ __pycache__/
 build/
 site/data/
 .env
-site/preview/

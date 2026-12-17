@@ -29,8 +29,8 @@ async function render(){
    let url=YearbookShare.personalURL(location.href,s.login),name=YearbookShare.filename(data.meta.year,s.login);
    shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url,YearbookPoster.profileMode(s))};
    $("#share-caption").value=shareSnapshot.caption;$("#share-caption").disabled=false;$("#copy-caption").disabled=false;
-   $("#download").disabled=false;const link=$("#linkedin-share");
-   link.href=YearbookShare.linkedinURL(shareSnapshot.caption);link.setAttribute("aria-disabled","false");
+   $("#download").disabled=false;$("#copy-png").disabled=false;$("#linkedin-share").disabled=false;
+   updateShareLinks();
    try{if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
     shareSnapshot.file=new File([blob],name,{type:"image/png"});
     $("#native-share").hidden=!navigator.canShare({files:[shareSnapshot.file]});
@@ -79,7 +79,8 @@ async function copy(s){try{await navigator.clipboard.writeText(s);shareStatus.te
 $("#lookup").addEventListener("submit",e=>{e.preventDefault();lookup($("#handle").value)});
 function resetShare(){
  shareSnapshot=null;$("#download").disabled=true;$("#native-share").hidden=true;$("#share-caption").value="";$("#share-caption").disabled=true;$("#copy-caption").disabled=true;
- const link=$("#linkedin-share");link.removeAttribute("href");link.setAttribute("aria-disabled","true");
+ $("#copy-png").disabled=true;$("#copy-post-links").disabled=true;$("#linkedin-share").disabled=true;
+ $("#linkedin-open").hidden=true;$("#linkedin-open").removeAttribute("href");
 }
 function downloadPNG(snapshot){
  if(!snapshot)return false;
@@ -87,23 +88,45 @@ function downloadPNG(snapshot){
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return true;
 }
 $("#download").addEventListener("click",()=>{if(downloadPNG(shareSnapshot))shareStatus.textContent="Your PNG download is ready."});
-$("#linkedin-share").addEventListener("click",e=>{
- if(!shareSnapshot){e.preventDefault();return}
- const snapshot=shareSnapshot,caption=$("#share-caption").value;
- e.currentTarget.href=YearbookShare.linkedinURL(caption);
- shareStatus.textContent="Add your downloaded PNG in the LinkedIn composer. Paste the caption if it is not prefilled.";
- if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(caption).then(()=>{if(shareSnapshot===snapshot)shareStatus.textContent="Caption copied. Paste it if needed, then add your downloaded PNG using LinkedIn’s media button."}).catch(()=>{if(shareSnapshot===snapshot)shareStatus.textContent="Add your downloaded PNG. If your caption is not prefilled, copy it below manually."});
- }else shareStatus.textContent="Add your downloaded PNG. If your caption is not prefilled, copy it below manually.";
- downloadPNG(snapshot);
+function updateShareLinks(){
+ if(!shareSnapshot)return;
+ const parts=YearbookShare.splitCaption($("#share-caption").value);
+ $("#linkedin-open").href=YearbookShare.linkedinURL(parts.body);
+ $("#copy-post-links").disabled=!parts.links;
+}
+async function copyImage(snapshot){
+ await YearbookShare.copyPNG(snapshot.blob,navigator.clipboard,globalThis.ClipboardItem);
+}
+$("#copy-png").addEventListener("click",async()=>{
+ const snapshot=shareSnapshot;if(!snapshot)return;
+ try{await copyImage(snapshot);if(shareSnapshot===snapshot)shareStatus.textContent="PNG copied. Paste it into your LinkedIn post (Ctrl+V or Cmd+V)."}
+ catch(e){if(shareSnapshot===snapshot)shareStatus.textContent="Image clipboard unavailable. Try device sharing or the optional Download PNG button."}
 });
+$("#linkedin-share").addEventListener("click",async()=>{
+ const snapshot=shareSnapshot;if(!snapshot)return;
+ const composer=YearbookShare.linkedinURL(YearbookShare.splitCaption($("#share-caption").value).body);
+ $("#linkedin-share").disabled=true;
+ try{
+  await copyImage(snapshot);
+  if(shareSnapshot!==snapshot)return;
+  shareStatus.textContent="PNG copied. In LinkedIn, click the post editor and paste (Ctrl+V or Cmd+V). Add your links after the image. If the tab did not open, use Open LinkedIn below.";
+ }catch(e){
+  if(shareSnapshot!==snapshot)return;
+  shareStatus.textContent="Could not copy the PNG. Try Copy PNG again, device sharing, or Download PNG as a fallback.";
+ }
+ if(shareSnapshot!==snapshot)return;
+ $("#linkedin-share").disabled=false;
+ $("#linkedin-open").hidden=false;
+ window.open(composer,"_blank","noopener,noreferrer");
+});
+$("#copy-post-links").addEventListener("click",()=>{if(shareSnapshot)copy(YearbookShare.splitCaption($("#share-caption").value).links)});
 $("#native-share").addEventListener("click",async()=>{
  const snapshot=shareSnapshot;if(!snapshot?.file)return;
  try{await navigator.share({files:[snapshot.file],title:"KServe Yearbook",text:$("#share-caption").value});}
- catch(e){if(e.name!=="AbortError")shareStatus.textContent="Device sharing is unavailable. Download your PNG and share it on LinkedIn instead."}
+ catch(e){if(e.name!=="AbortError")shareStatus.textContent="Device sharing is unavailable. Try Copy PNG or the optional download instead."}
 });
 $("#copy-link").addEventListener("click",()=>{if(selected)copy(YearbookShare.personalURL(location.href,selected.login))});
-$("#share-caption").addEventListener("input",()=>{if(shareSnapshot)$("#linkedin-share").href=YearbookShare.linkedinURL($("#share-caption").value)});
+$("#share-caption").addEventListener("input",updateShareLinks);
 $("#copy-caption").addEventListener("click",()=>{if(shareSnapshot)copy($("#share-caption").value)});
 load();
 })();
