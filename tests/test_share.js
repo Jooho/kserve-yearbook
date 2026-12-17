@@ -27,8 +27,11 @@ const first=caption({year:2027},{newcomer:true,badges:["First Step"],stats:{merg
 assert.match(first,/new milestone in my open source journey/);
 assert.match(first,/contribute changes and review others’ work/);
 assert.match(first,/#CNCF #Kubernetes #AIInference/);
+assert.ok(first.includes("https://www.cncf.io/projects/kserve/"));
+assert.ok(caption({year:2027},{stats:{issues:1}},personal,"community").includes("https://www.cncf.io/projects/kserve/"));
+assert.ok(caption({year:2027},{badges:["Pillar of KServe"]},personal,"impact").includes("https://www.cncf.io/projects/kserve/"));
 assert.match(caption({year:2027},{badges:["Pillar of KServe"]},personal,"impact"),/proud to have contributed/);
 assert.match(caption({year:2027},{stats:{issues:1}},personal,"community"),/report issues/);
 assert.ok(!first.includes("1 merged PR")&&!first.includes("First Step"));
 assert.match(caption({year:2027},{stats:{opened:1}},personal,"community"),/propose changes/);
-console.log("Twenty-three sharing helper assertions passed");
+console.log("Twenty-six sharing helper assertions passed");

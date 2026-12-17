@@ -47,7 +47,7 @@ The LinkedIn button downloads the locally rendered PNG, copies the editable, per
 
 The browser selects the card story automatically from current-edition data. First-time merged-PR authors receive a first-milestone story, regardless of rank. Other contributors with a qualifying top-10% metric rank (at least 10 eligible people) or any of Pillar of KServe, Review Champion, Community Mentor, Master Architect or Release Champion receive an impact-focused story. Everyone else receives a collaboration and participation story. These are internal presentation choices, not new contributor ranks. One personal URL per contributor; old `view` query parameters are ignored.
 
-The KServe logo is the unmodified [color icon from KServe artwork](https://github.com/kserve/artwork/blob/a0ddbc2c3fd8abeb90cfc155f85faafd56f0e4fc/icon/color/k-serve-icon-color.svg), subject to [Linux Foundation trademark guidelines](https://www.linuxfoundation.org/trademark-usage). The card and site identify KServe as a CNCF project, not the Yearbook as an official CNCF publication. Project link: https://kserve.github.io/website/.
+The KServe logo is the unmodified [color icon from KServe artwork](https://github.com/kserve/artwork/blob/a0ddbc2c3fd8abeb90cfc155f85faafd56f0e4fc/icon/color/k-serve-icon-color.svg), subject to [Linux Foundation trademark guidelines](https://www.linuxfoundation.org/trademark-usage). The card and site identify KServe as a CNCF project, not the Yearbook as an official CNCF publication. Project links: https://kserve.github.io/website/ and https://www.cncf.io/projects/kserve/. The CNCF project URL is also included in the generated caption and printed on each PNG.
 
 ## Achievement rules
 

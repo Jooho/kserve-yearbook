@@ -111,6 +111,7 @@ async function draw(canvas,r,meta,community,stillCurrent=()=>true,people=[],artO
  const phrase=journey?"Your first PR. Our shared future.":impact?"You helped build the future of inference.":"You showed up. You made a difference.";
  fit(c,phrase,60,1168,960,{size:45,weight:"bold",color:p.ink});txt(c,"Thank you for building KServe.",60,1210,{size:30,color:p.accent});
  txt(c,"#KServeWrapped"+meta.year,60,1260,{size:27,weight:"bold",color:p.second});
+ txt(c,"cncf.io/projects/kserve/",1020,1260,{size:23,weight:"bold",color:p.ink,align:"right"});
  txt(c,"kserve.github.io/website",60,1290,{size:23,weight:"bold",color:p.ink});
  txt(c,"Independent community yearbook",1020,1290,{size:18,color:p.muted,align:"right"});
  txt(c,"Data through "+String(meta.as_of||"").slice(0,10)+" UTC",60,1318,{size:18,color:p.muted});
