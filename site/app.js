@@ -32,9 +32,9 @@ function showBoard(id,people){const list=$(id);list.replaceChildren();for(const 
 function showEdition(){
  const m=data.meta,c=data.community;
  $("#hero-year").textContent=String(m.year);$("#edition").textContent="KServe community · "+m.year+" edition"+(m.demo?" · DEMO":"");document.title="KServe Yearbook "+m.year;
- $("#scope").textContent=m.repositories.length+" repositories · "+m.from.slice(0,10)+" to "+m.as_of.slice(0,10)+" UTC";
+ $("#scope").textContent=m.repositories.length+" repositories · "+m.from.slice(0,10)+" to "+m.as_of.slice(0,10)+" UTC"+(c.stable_releases!==undefined?" · "+fmt(c.stable_releases)+" stable releases":"");
  $("#class-title").textContent="Class of "+m.year;
- const nums=$("#numbers");nums.replaceChildren();for(const [n,l] of [[c.contributors,"Active contributors"],[c.newcomers,"First-time PR authors"],[c.merged,"Merged PRs"],[c.reviewed,"Author–PR review count"]]){
+ const nums=$("#numbers");nums.replaceChildren();for(const [n,l] of [[c.contributors,"Active contributors"],[c.newcomers,"First-time PR authors"],[c.merged,"Merged PRs"],[c.reviewed,"Reviewer–PR count"]]){
   const d=el("div",undefined,"num");d.append(el("strong",fmt(n)),el("span",l));nums.append(d)}
  const nc=$("#newcomers");const all=data.people.filter(p=>p.newcomer).sort((a,b)=>a.first.date.localeCompare(b.first.date));nc.replaceChildren(...all.map(personButton));if(!all.length)nc.append(el("p","No new merged-PR authors in this edition."));
  showBoard("#merged-board",data.boards.merged);showBoard("#reviewed-board",data.boards.reviewed);

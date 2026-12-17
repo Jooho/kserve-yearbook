@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect public GitHub data, produce a disposable current edition and minimal history."""
 import argparse, json, os, re, subprocess, sys, tempfile, time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -103,8 +103,12 @@ def assign_releases(repo, prs, releases, start, end):
                 if not by_oid: break
                 out=subprocess.check_output(["git","-C",tmp,"rev-list",f"refs/tags/{tag}","--"],text=True,timeout=90)
                 for oid in set(out.splitlines()) & by_oid.keys():
-                    for p in by_oid.pop(oid):
+                    remaining_prs=[]
+                    for p in by_oid[oid]:
                         if p["merged"]<=release["publishedAt"]: p["release"]=repo+"@"+tag
+                        else: remaining_prs.append(p)
+                    if remaining_prs: by_oid[oid]=remaining_prs
+                    else: by_oid.pop(oid)
         return True
     except (subprocess.SubprocessError,OSError) as e:
         print(f"Release reachability unavailable for {repo}: {e}",file=sys.stderr)
@@ -112,7 +116,7 @@ def assign_releases(repo, prs, releases, start, end):
         return False
 
 def collect(api, config, start, end, with_releases=True):
-    prs=[]; issues=[]; release_ok=with_releases
+    prs=[]; issues=[]; release_ok=with_releases; stable_release_count=0
     for repo in config["repositories"]:
         print("Reading "+repo,flush=True)
         repo_prs=[]
@@ -131,8 +135,11 @@ def collect(api, config, start, end, with_releases=True):
         if with_releases:
             releases=[r for r in pages(api,repo,"releases","tagName publishedAt isDraft isPrerelease")
                       if r["publishedAt"] and start<=r["publishedAt"]<=end and not r["isDraft"] and not r["isPrerelease"]]
+            stable_release_count+=len(releases)
             release_ok=assign_releases(repo,repo_prs,releases,start,end) and release_ok
-    return aggregate(prs,issues,config["components"],start,end,release_ok)
+    result=aggregate(prs,issues,config["components"],start,end,release_ok)
+    if with_releases: result["community"]["stable_releases"]=stable_release_count
+    return result
 
 def write_json(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -148,7 +155,7 @@ def main():
     now=datetime.now(timezone.utc)
     if not 2008<=args.year<=now.year: p.error("Year must be between 2008 and the current year")
     start=f"{args.year}-01-01T00:00:00Z"
-    end=min(now,datetime(args.year+1,1,1,tzinfo=timezone.utc).replace(microsecond=0)-__import__("datetime").timedelta(seconds=1)).isoformat(timespec="seconds").replace("+00:00","Z")
+    end=min(now,datetime(args.year+1,1,1,tzinfo=timezone.utc).replace(microsecond=0)-timedelta(seconds=1)).isoformat(timespec="seconds").replace("+00:00","Z")
     config=json.loads(Path(__file__).with_name("config.json").read_text())
     edition=collect(GitHub(os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")),config,start,end,not args.skip_releases)
     meta={"schema":1,"year":args.year,"from":start,"as_of":end,"repositories":config["repositories"],"demo":False}

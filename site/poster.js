@@ -13,7 +13,8 @@ function text(c,s,x,y,{size=28,font="sans-serif",weight="normal",color="#000",al
 function fit(c,s,x,y,max,opts){
  let size=opts.size;
  do {c.font=(opts.weight||"normal")+" "+size+"px "+(opts.font||"sans-serif");if(c.measureText(String(s)).width<=max)break;size-=2;}while(size>16);
- text(c,s,x,y,{...opts,size});
+ let label=String(s); if(c.measureText(label).width>max){while(label.length&&c.measureText(label+"…").width>max)label=label.slice(0,-1);label+="…"}
+ text(c,label,x,y,{...opts,size});
 }
 function line(c,x,y,x2,y2,color,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}
 function wrap(c,s,x,y,max,size,color,maxLines=2){
@@ -91,7 +92,7 @@ async function draw(canvas,r,meta,mode,community,stillCurrent=()=>true){
  const heads=mode==="journey"?journeyTitle(r):impactTitle(r);
  fit(c,heads[0],65,404,710,{size:83,font:"Georgia",color:p.ink});
  fit(c,heads[1],65,487,710,{size:83,font:"Georgia",weight:"italic",color:p.accent});
- motif(c,p,(r.badges||[])[0]||r.login,790,300,220,220);
+ motif(c,p,r.login+":"+(r.badges||[])[0],790,300,220,220);
  const rank=bestRank(r);
  let banner=mode==="impact"&&rank?("TOP "+rank[1].top_percent+"% "+(rank[0]==="reviewed"?"OF REVIEW CONTRIBUTORS":"OF MERGED-PR AUTHORS")):
   mode==="journey"&&r.newcomer?"FIRST MERGED PR IN "+meta.year:((r.badges||[])[0]||"KServe contributor").toUpperCase();
@@ -99,7 +100,7 @@ async function draw(canvas,r,meta,mode,community,stillCurrent=()=>true){
  let cells=mode==="journey"?[
   [r.stats.merged,"PRs merged"],[r.stats.reviewed,"PRs reviewed"],[r.stats.collaborators,"People you worked with"],[r.stats.weeks,"Active weeks"]
  ]:[
-  [r.stats.merged,"PRs merged"],[r.stats.reviewed,"PRs reviewed"],[r.stats.newcomers,"New authors reviewed"],[r.stats.collaborators,"Collaborators"]
+  [r.stats.merged,"PRs merged"],[r.stats.reviewed,"PRs reviewed"],[community.release_data_available?r.stats.releases:0,"First-release credits"],[r.stats.newcomers,"New authors reviewed"],[r.stats.collaborators,"Collaborators"]
  ];
  // Zeroes are not celebrated as achievements; substitute meaningful positive metrics where possible.
  const alternatives=[[r.stats.opened,"PRs opened"],[r.stats.issues,"Issues opened"],[r.stats.weeks,"Active weeks"],[r.stats.approved,"PRs with positive review"],[r.stats.releases,"First-release credits"]];
@@ -123,6 +124,7 @@ async function draw(canvas,r,meta,mode,community,stillCurrent=()=>true){
   });
   else wrap(c,"Your participation helps keep the community moving.",65,948,900,27,p.muted,2);
  }
+ if(mode==="impact"&&r.collaborators?.length){fit(c,"Worked with: "+r.collaborators.slice(0,3).map(a=>"@"+a.login).join(" · "),65,1080,945,{size:20,color:p.muted})}
  const badges=(r.badges||[]).slice(0,3).join("  /  ");
  if(badges)fit(c,badges,65,1104,945,{size:23,weight:"bold",color:mode==="impact"?p.highlight:p.accent});
  line(c,65,1137,1010,1137,p.line,2);
@@ -130,7 +132,7 @@ async function draw(canvas,r,meta,mode,community,stillCurrent=()=>true){
  text(c,"#KServeWrapped"+meta.year,65,1238,{size:24,weight:"bold",color:p.accent});
  text(c,"Data through "+String(meta.as_of||"").slice(0,10)+" UTC",65,1285,{size:17,color:p.muted});
  if(meta.demo)text(c,"DEMO · FICTIONAL DATA",1010,1285,{size:19,weight:"bold",color:p.accent,align:"right"});
- else text(c,"KSERVE COMMUNITY",1010,1285,{size:17,weight:"bold",color:p.muted,align:"right"});
+ else {const source=typeof location!=="undefined"?location.host+location.pathname.replace(/index\.html$/,""):"KServe community";fit(c,source,1010,1285,560,{size:17,weight:"bold",color:p.muted,align:"right"})}
  return true;
 }
 window.YearbookPoster={draw};

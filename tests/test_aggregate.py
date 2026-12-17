@@ -41,6 +41,7 @@ class TestAggregate(unittest.TestCase):
         self.assertEqual(len(r["boards"]["merged"]),20)
         self.assertTrue(all(x["rank"]==1 for x in r["boards"]["merged"]))
         self.assertEqual(r["people"][0]["ranks"]["merged"]["population"],30)
+        self.assertEqual(r["people"][0]["ranks"]["merged"]["top_percent"],100)
     def test_issue_only(self):
         r=aggregate([], [{"key":"i","author":user("reporter"),"created":START}],CONFIG,START,END)
         self.assertEqual(r["people"][0]["stats"]["issues"],1)

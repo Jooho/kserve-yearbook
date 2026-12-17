@@ -117,12 +117,12 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
     for metric in ("merged","reviewed"):
         eligible = [r for r in rows if r["stats"][metric]>0]
         frequencies = Counter(r["stats"][metric] for r in eligible)
-        higher = 0; ranks = {}
+        higher = 0; ranks = {}; percentiles = {}
         for value,count in sorted(frequencies.items(),reverse=True):
-            ranks[value] = higher+1; higher += count
+            ranks[value] = higher+1; higher += count; percentiles[value] = math.ceil(100*higher/len(eligible))
         for r in eligible:
             rank=ranks[r["stats"][metric]]
-            r["ranks"][metric]={"rank":rank,"population":len(eligible),"top_percent":math.ceil(100*rank/len(eligible))}
+            r["ranks"][metric]={"rank":rank,"population":len(eligible),"top_percent":percentiles[r["stats"][metric]]}
     for r in rows:
         s=r["stats"]; ranks=r["ranks"]; badges=[]
         if r["newcomer"]: badges.append("First Step")
@@ -141,8 +141,8 @@ def aggregate(prs, issues, config, start, end, releases_available=False):
     def board(metric):
         eligible=sorted((r for r in rows if r["stats"][metric]),key=lambda r:(-r["stats"][metric],r["login"].lower()))
         return [{"id":r["id"],"login":r["login"],"name":r["name"],"avatar":r["avatar"],"count":r["stats"][metric],"rank":r["ranks"][metric]["rank"]} for r in eligible[:20]]
-    community={"contributors":len(rows),"newcomers":sum(r["newcomer"] for r in rows),"merged":sum(r["stats"]["merged"] for r in rows),"reviewed":sum(r["stats"]["reviewed"] for r in rows),
-               "review_definition":"Unique author–PR pairs with a submitted review or positive Prow command; excludes self-reviews and bots.",
+    community={"contributors":len(rows),"newcomers":sum(r["newcomer"] for r in rows),"merged":sum(r["stats"]["merged"] for r in rows),"reviewed":sum(r["stats"]["reviewed"] for r in rows),"opened":sum(r["stats"]["opened"] for r in rows),"issues_opened":sum(r["stats"]["issues"] for r in rows),
+               "review_definition":"Unique reviewer–PR pairs with a submitted review or positive Prow command; excludes self-reviews and bots.",
                "newcomer_definition":"First observed merged PR in configured repositories, not necessarily first open-source contribution.",
                "release_data_available":releases_available}
     return {"people":rows,"community":community,"boards":{"merged":board("merged"),"reviewed":board("reviewed")}}
