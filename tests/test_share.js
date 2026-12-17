@@ -13,10 +13,11 @@ assert.match(caption({year:2027},{badges:["First Step"]},personal),/#KServeWrapp
 assert.ok(caption({year:2027},{badges:["First Step"]},personal).includes(personal));
 assert.match(caption({year:2027,demo:true},{badges:[]},personal),/^Demo card/);
 const first=caption({year:2027},{newcomer:true,badges:["First Step"],stats:{merged:1,reviewed:2,collaborators:3}},personal,"journey");
-assert.match(first,/first merged PR in KServe/);
-assert.match(first,/1 merged PR · 2 reviewed PRs · 3 collaborators/);
+assert.match(first,/new milestone in my open source journey/);
+assert.match(first,/contribute changes and review others’ work/);
 assert.match(first,/#CNCF #Kubernetes #AIInference/);
-assert.match(caption({year:2027},{badges:["Pillar of KServe"]},personal,"impact"),/Proud to look back/);
-assert.match(caption({year:2027},{stats:{issues:1}},personal,"community"),/1 issue opened/);
-assert.ok(!caption({year:2027},{stats:{merged:0,reviewed:0}},personal).includes("0 merged"));
-console.log("Fourteen sharing helper assertions passed");
+assert.match(caption({year:2027},{badges:["Pillar of KServe"]},personal,"impact"),/proud to have contributed/);
+assert.match(caption({year:2027},{stats:{issues:1}},personal,"community"),/report issues/);
+assert.ok(!first.includes("1 merged PR")&&!first.includes("First Step"));
+assert.match(caption({year:2027},{stats:{opened:1}},personal,"community"),/propose changes/);
+console.log("Fifteen sharing helper assertions passed");

@@ -8,25 +8,21 @@ function linkedinURL(personalURL){
 }
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
 function caption(meta,person,personalURL,mode){
- const achievements=(person.badges||[]).slice(0,3).join(" · ");
- const s=person.stats||{},fmt=n=>new Intl.NumberFormat("en-US").format(n);
- const metrics=[];
- if(s.merged>0)metrics.push(fmt(s.merged)+" merged PR"+(s.merged===1?"":"s"));
- if(s.reviewed>0)metrics.push(fmt(s.reviewed)+" reviewed PR"+(s.reviewed===1?"":"s"));
- if(s.collaborators>0)metrics.push(fmt(s.collaborators)+" collaborator"+(s.collaborators===1?"":"s"));
- if(!metrics.length&&s.issues>0)metrics.push(fmt(s.issues)+" issue"+(s.issues===1?"":"s")+" opened");
- if(!metrics.length&&s.opened>0)metrics.push(fmt(s.opened)+" PR"+(s.opened===1?"":"s")+" opened");
+ const s=person.stats||{},actions=[];
+ if(s.merged>0)actions.push("contribute changes");
+ else if(s.opened>0)actions.push("propose changes");
+ if(s.reviewed>0)actions.push("review others’ work");
+ if(s.issues>0)actions.push("report issues");
+ const activity=actions.length===1?actions[0]:actions.length===2?actions.join(" and "):actions.slice(0,-1).join(", ")+", and "+actions[actions.length-1];
  const opening=person.newcomer
-  ? "🌱 "+meta.year+" marks my first merged PR in KServe! I'm excited to be part of this open source community."
+  ? "🌱 "+meta.year+" was a new milestone in my open source journey. I'm excited to be part of the KServe community!"
   : mode==="impact"
-    ? "🎉 Proud to look back on my "+meta.year+" contributions to KServe and the open inference community."
-    : "💙 Grateful to have been part of KServe in "+meta.year+". Every contribution helps build open inference together.";
+    ? "I'm proud to have contributed to KServe in "+meta.year+" and to be part of a community shaping the future of open AI inference."
+    : "I'm grateful to have been part of the KServe community in "+meta.year+", contributing to open AI inference on Kubernetes.";
  const lines=[opening];
- if(metrics.length)lines.push("My year: "+metrics.join(" · ")+".");
- if(achievements)lines.push("Yearbook achievements: "+achievements+".");
- lines.push("Thank you to everyone who shared reviews, ideas, and their time. Looking forward to building together next year!");
- lines.push("Discover your own KServe Yearbook: "+personalURL);
- lines.push("Learn more about KServe: https://kserve.github.io/website/");
+ if(actions.length)lines.push("Along the way, I had the opportunity to "+activity+".");
+ lines.push("Thank you to everyone in the community who shared their knowledge and time. Here’s to another year of building in the open!");
+ lines.push("My KServe Yearbook: "+personalURL);
  lines.push("#KServe #KServeWrapped"+meta.year+" #OpenSource #CNCF #Kubernetes #AIInference");
  if(meta.demo)lines.unshift("Demo card — fictional data.");
  return lines.join("\n\n");
