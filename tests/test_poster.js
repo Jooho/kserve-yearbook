@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+global.window={};
+require("../site/poster.js");
+const {profileMode}=window.YearbookPoster;
+assert.equal(profileMode({newcomer:true,badges:["Pillar of KServe"]}),"journey");
+assert.equal(profileMode({newcomer:false,badges:["Review Champion"]}),"impact");
+assert.equal(profileMode({newcomer:false,ranks:{merged:{population:20,top_percent:20}}}),"impact");
+assert.equal(profileMode({newcomer:false,ranks:{reviewed:{population:9,top_percent:1}}}),"community");
+assert.equal(profileMode({newcomer:false,badges:["Knowledge Keeper"]}),"community");
+assert.equal(profileMode({newcomer:false,badges:["Open Source Explorer"]}),"community");
+console.log("Six automatic card selection cases passed");

@@ -6,6 +6,7 @@ test:
 	python3 -m unittest discover -s tests -v
 	node --check site/app.js
 	node --check site/poster.js
+	node tests/test_poster.js
 demo:
 	python3 tests/demo.py
 preview:

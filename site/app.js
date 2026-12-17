@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $=s=>document.querySelector(s), el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!==undefined)x.textContent=content;if(cls)x.className=cls;return x};
-let data,selected,mode="journey",renderCounter=0;
+let data,selected,renderCounter=0;
 const status=$("#lookup-status"),shareStatus=$("#share-status"),fmt=n=>new Intl.NumberFormat("en-US").format(n||0);
 const handle=s=>String(s||"").trim().replace(/^@/,"").toLowerCase();
 function valid(s){return /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(s)}
@@ -16,17 +16,15 @@ function lookup(login,scroll=true){
  const b=$("#badge-list");b.replaceChildren(...r.badges.map(v=>{const rule=rules.get(v),badge=el("span",(rule?.icon?rule.icon+" ":"")+v);if(rule)badge.title=rule.rule;return badge}));
  setURL();render();if(scroll)$("#result").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function setURL(){if(!selected)return;const url=new URL(location.href);url.searchParams.set("user",selected.login);url.searchParams.set("view",mode);url.hash="";history.replaceState(null,"",url)}
+function setURL(){if(!selected)return;const url=new URL(location.href);url.searchParams.set("user",selected.login);url.searchParams.delete("view");url.hash="";history.replaceState(null,"",url)}
 async function render(){
  if(!selected)return;
  const serial=++renderCounter;$("#download").disabled=true;shareStatus.textContent="";
- $("#journey").setAttribute("aria-pressed",String(mode==="journey"));$("#impact").setAttribute("aria-pressed",String(mode==="impact"));
  const s=selected;try{
-  const ok=await YearbookPoster.draw($("#poster"),s,data.meta,mode,data.community,()=>serial===renderCounter,data.people,undefined,data.achievement_rules);
-  if(ok){$("#download").disabled=false;$("#poster").setAttribute("aria-label",s.name+" "+mode+" poster: "+s.stats.merged+" merged PRs and "+s.stats.reviewed+" reviewed PRs.");}
+  const ok=await YearbookPoster.draw($("#poster"),s,data.meta,data.community,()=>serial===renderCounter,data.people,undefined,data.achievement_rules);
+  if(ok){$("#download").disabled=false;$("#poster").setAttribute("aria-label",s.name+" yearbook poster: "+s.stats.merged+" merged PRs and "+s.stats.reviewed+" reviewed PRs.");}
  }catch(e){shareStatus.textContent="Could not render the card. Please try again.";console.error(e)}
 }
-function switchMode(m){mode=m;setURL();render()}
 function avatar(r){const im=el("img");im.loading="lazy";im.alt="";if(/^https:\/\/avatars\.githubusercontent\.com\//i.test(r.avatar||""))im.src=r.avatar;im.addEventListener("error",()=>im.remove());return im}
 function personButton(p){const b=el("button",undefined,"person");b.type="button";if(p.avatar)b.append(avatar(p));b.append(el("span",p.name||p.login),el("span","@"+p.login));b.addEventListener("click",()=>lookup(p.login));return b}
 function showBoard(id,people){const list=$(id);list.replaceChildren();for(const p of people){const li=el("li"),b=el("button");b.type="button";b.append(el("span",String(p.rank).padStart(2,"0"),"rank"),el("span",p.name||p.login,"name"),el("strong",fmt(p.count)));b.addEventListener("click",()=>lookup(p.login));li.append(b);list.append(li)}if(!people.length)list.append(el("li","No qualifying activity in this edition."))}
@@ -55,7 +53,7 @@ async function load(){
   const response=await fetch("data/edition.json",{cache:"no-cache"});if(!response.ok)throw Error("edition unavailable");data=await response.json();
   if(!data.meta||!Array.isArray(data.people))throw Error("invalid edition");
   showEdition();$("#unwrap").disabled=false;status.textContent=data.meta.demo?"Demo edition — fictional contributors, not real KServe statistics.":"Enter your handle to find your personal story.";
-  const params=new URLSearchParams(location.search);if(params.get("view")==="impact")mode="impact";if(params.get("user"))lookup(params.get("user"),false);
+  const params=new URLSearchParams(location.search);if(params.get("user"))lookup(params.get("user"),false);
  }catch(e){status.textContent="The yearbook data has not been published yet.";$("#numbers").textContent="No published edition yet.";console.error(e)}
  try{
   const res=await fetch("data/history/index.json");if(!res.ok)throw Error("history unavailable");const years=await res.json();
@@ -65,9 +63,8 @@ async function load(){
 }
 async function copy(s){try{await navigator.clipboard.writeText(s);shareStatus.textContent="Copied."}catch(e){shareStatus.textContent="Clipboard unavailable. Select and copy this text: "+s}}
 $("#lookup").addEventListener("submit",e=>{e.preventDefault();lookup($("#handle").value)});
-$("#journey").addEventListener("click",()=>switchMode("journey"));$("#impact").addEventListener("click",()=>switchMode("impact"));
-$("#download").addEventListener("click",()=>{if(!selected)return;const name="kserve-"+data.meta.year+"-"+selected.login+"-"+mode+".png";$("#poster").toBlob(blob=>{if(!blob){shareStatus.textContent="PNG generation failed. Please try again.";return}const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);shareStatus.textContent="Your PNG is ready."},"image/png")});
+$("#download").addEventListener("click",()=>{if(!selected)return;const name="kserve-"+data.meta.year+"-"+selected.login+".png";$("#poster").toBlob(blob=>{if(!blob){shareStatus.textContent="PNG generation failed. Please try again.";return}const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);shareStatus.textContent="Your PNG is ready."},"image/png")});
 $("#copy-link").addEventListener("click",()=>copy(location.href));
-$("#copy-caption").addEventListener("click",()=>{if(!selected)return;copy("My "+data.meta.year+" in KServe: "+selected.badges.slice(0,3).join(", ")+". Grateful to be part of the open inference community!\n\n"+location.href+"\n\n#KServeWrapped"+data.meta.year+" #KServe #OpenSource")});
+$("#copy-caption").addEventListener("click",()=>{if(!selected)return;copy("My "+data.meta.year+" in KServe: "+selected.badges.slice(0,3).join(", ")+". Grateful to be part of the open inference community!\n\n"+location.href+"\n\n#KServeWrapped"+data.meta.year+" #KServe #OpenSource\nhttps://kserve.github.io/website/")});
 load();
 })();

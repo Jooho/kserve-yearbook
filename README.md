@@ -4,7 +4,7 @@
 
 An independent community prototype celebrating the people behind KServe. It is not an official KServe service until the community approves it.
 
-- A single static page with GitHub-handle lookup, **My Journey** and **My Impact**.
+- A single static page with GitHub-handle lookup, one automatically personalized share card.
 - A 1080 × 1350 PNG generated locally in the browser; no accounts, backend, image archive, or AI service.
 - New contributor cohort, top 20 merged-PR authors and reviewers, and annual project totals.
 - Annual December 1 UTC snapshot and direct Pages deployment, with manual refresh support.
@@ -18,7 +18,7 @@ make test
 make demo
 make preview
 # open http://localhost:8080/?user=new-contributor
-# or: ?user=demo-maintainer&view=impact
+# or: ?user=demo-maintainer
 ```
 
 The demo is explicitly labelled and fictional. Never publish demo data. For actual data, run `GH_TOKEN=... make collect` (use an environment-provided credential, not a token committed to source).
@@ -38,6 +38,12 @@ The configured scope is kserve/kserve, kserve/website, kserve/community. The fir
 Release credits are conservative: each in-year merge is associated with the first in-window stable release whose Git tag contains that merge commit. If Git reachability cannot be verified, release credits are hidden. Backports are identifiable as separate PRs; this MVP counts them as such rather than asserting patch equivalence. Cross-repo PRs are distinct.
 
 The collector fails rather than publishing partial GraphQL results or empty data. The static browser UI never receives API credentials. Only public GitHub activity is used. Profile pictures are fetched on demand with initials fallback. Test fixtures are fictional and ignored by deployment.
+
+## Personalized share cards
+
+The browser selects the card story automatically from current-edition data. First-time merged-PR authors receive a first-milestone story, regardless of rank. Other contributors with a qualifying top-20% metric rank (at least 10 eligible people) or any of Pillar of KServe, Review Champion, Community Mentor, Master Architect or Release Champion receive an impact-focused story. Everyone else receives a collaboration and participation story. These are internal presentation choices, not new contributor ranks. One personal URL per contributor; old `view` query parameters are ignored.
+
+The KServe logo is the unmodified [color icon from KServe artwork](https://github.com/kserve/artwork/blob/a0ddbc2c3fd8abeb90cfc155f85faafd56f0e4fc/icon/color/k-serve-icon-color.svg), subject to [Linux Foundation trademark guidelines](https://www.linuxfoundation.org/trademark-usage). The card and site identify KServe as a CNCF project, not the Yearbook as an official CNCF publication. Project link: https://kserve.github.io/website/.
 
 ## Achievement rules
 
