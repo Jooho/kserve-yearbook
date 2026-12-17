@@ -35,7 +35,7 @@ assert.match(caption({year:2027},{stats:{issues:1}},personal,"community"),/repor
 assert.ok(!first.includes("1 merged PR")&&!first.includes("First Step"));
 assert.match(caption({year:2027},{stats:{opened:1}},personal,"community"),/propose changes/);
 console.log("Twenty-six sharing helper assertions passed");
-const {splitCaption,copyPNG}=window.YearbookShare;
+const {splitCaption}=window.YearbookShare;
 const split=splitCaption(first);
 assert.match(split.body,/new milestone/);
 assert.doesNotMatch(split.body,/https?:\/\//);
@@ -44,15 +44,15 @@ assert.ok(split.links.includes(personal));
 assert.ok(split.links.includes("https://www.cncf.io/projects/kserve/"));
 assert.deepEqual(splitCaption("Hello\n\nSee https://example.org\n\n#KServe"),{body:"Hello\n\n#KServe",links:"See https://example.org"});
 assert.deepEqual(splitCaption("Just a caption"),{body:"Just a caption",links:""});
-(async()=>{
- const blob=new Blob(["test"],{type:"image/png"});
- class Item{constructor(types){this.types=types}}
- let items;
- await copyPNG(blob,{write:async value=>{items=value}},Item);
- assert.equal(items.length,1);
- assert.equal(items[0].types["image/png"],blob);
- await assert.rejects(copyPNG(blob,{},Item),/clipboard unavailable/);
- await assert.rejects(copyPNG(blob,{write:async()=>{throw Error("Permission denied")}},Item),/Permission denied/);
- await assert.rejects(copyPNG(new Blob(),{write:async()=>{}},Item),/clipboard unavailable/);
- console.log("Twelve image-first sharing and clipboard assertions passed");
-})().catch(error=>{console.error(error);process.exitCode=1});
+const fs=require("node:fs"),path=require("node:path");
+const ui=fs.readFileSync(path.join(__dirname,"../site/index.html"),"utf8");
+const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");
+for(const id of ["linkedin-open","copy-png","copy-link","share-caption","copy-caption"]){
+ assert.ok(!ui.includes('id="'+id+'"'),id+" should not be in sharing UI");
+ assert.ok(!app.includes('#'+id),id+" should not have stale app handlers");
+}
+assert.match(ui,/<a id="linkedin-share"[^>]+target="_blank"/);
+assert.match(app,/share\.href=YearbookShare\.linkedinURL\(YearbookShare\.splitCaption\(shareSnapshot\.caption\)\.body\)/);
+assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,1,"PNG downloads only from explicit download button");
+assert.doesNotMatch(app,/ClipboardItem|copyImage\(/);
+console.log("Twenty-one image-first sharing and simplified UI assertions passed");
