@@ -8,9 +8,12 @@ function personalURL(pageURL,login){
  if(handle)url.searchParams.set("user",handle);
  return url.href;
 }
-function linkedinURL(link){
- const endpoint=new URL("https://www.linkedin.com/sharing/share-offsite/");
- endpoint.searchParams.set("url",personalURL(link));
+function linkedinURL(message){
+ // Open the normal composer, not LinkedIn's link-only sharing dialog.
+ // Text prefill is best effort; the app also copies the caption.
+ const endpoint=new URL("https://www.linkedin.com/feed/");
+ endpoint.searchParams.set("shareActive","true");
+ if(message)endpoint.searchParams.set("text",message);
  return endpoint.href;
 }
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
