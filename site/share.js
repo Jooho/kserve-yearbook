@@ -16,13 +16,6 @@ function linkedinURL(message){
  if(message)endpoint.searchParams.set("text",message);
  return endpoint.href;
 }
-// Keep external URLs out of the initial image-post composer: LinkedIn would
-// otherwise create an article preview before the user can paste their PNG.
-function splitCaption(message){
- const lines=String(message||"").split(/\r?\n/),links=[],body=[];
- for(const line of lines)(/https?:\/\//i.test(line)?links:body).push(line);
- return {body:body.join("\n").replace(/\n{3,}/g,"\n\n").trim(),links:links.join("\n").trim()};
-}
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
 function caption(meta,person,link,mode){
  const s=person.stats||{},actions=[];
@@ -44,5 +37,5 @@ function caption(meta,person,link,mode){
  if(meta.demo)lines.unshift("Demo card — fictional data.");
  return lines.join("\n\n");
 }
-window.YearbookShare={personalURL,linkedinURL,splitCaption,filename,caption};
+window.YearbookShare={personalURL,linkedinURL,filename,caption};
 })();

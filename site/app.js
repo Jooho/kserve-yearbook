@@ -29,7 +29,7 @@ async function render(){
    let url=YearbookShare.personalURL(location.href,s.login),name=YearbookShare.filename(data.meta.year,s.login);
    shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url,YearbookPoster.profileMode(s))};
    $("#download").disabled=false;$("#copy-yearbook-link").disabled=false;
-   const share=$("#linkedin-share");share.href=YearbookShare.linkedinURL(YearbookShare.splitCaption(shareSnapshot.caption).body);share.setAttribute("aria-disabled","false");
+   const share=$("#linkedin-share");share.href=YearbookShare.linkedinURL(shareSnapshot.caption);share.setAttribute("aria-disabled","false");
    try{if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
     shareSnapshot.file=new File([blob],name,{type:"image/png"});
     $("#native-share").hidden=!navigator.canShare({files:[shareSnapshot.file]});

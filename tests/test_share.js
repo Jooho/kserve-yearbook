@@ -35,15 +35,14 @@ assert.match(caption({year:2027},{stats:{issues:1}},personal,"community"),/repor
 assert.ok(!first.includes("1 merged PR")&&!first.includes("First Step"));
 assert.match(caption({year:2027},{stats:{opened:1}},personal,"community"),/propose changes/);
 console.log("Twenty-six sharing helper assertions passed");
-const {splitCaption}=window.YearbookShare;
-const split=splitCaption(first);
-assert.match(split.body,/new milestone/);
-assert.doesNotMatch(split.body,/https?:\/\//);
-assert.match(split.body,/#KServeWrapped2027/);
-assert.ok(split.links.includes(personal));
-assert.ok(split.links.includes("https://www.cncf.io/projects/kserve/"));
-assert.deepEqual(splitCaption("Hello\n\nSee https://example.org\n\n#KServe"),{body:"Hello\n\n#KServe",links:"See https://example.org"});
-assert.deepEqual(splitCaption("Just a caption"),{body:"Just a caption",links:""});
+const post=new URL(linkedinURL(first)).searchParams.get("text");
+assert.match(post,/new milestone/);
+assert.ok(post.includes(personal));
+assert.ok(post.includes("https://www.cncf.io/projects/kserve/"));
+assert.match(post,/#KServeWrapped2027/);
+const joohoPost=new URL(linkedinURL(caption({year:2026},{login:"Jooho"},tracked,"impact"))).searchParams.get("text");
+assert.ok(joohoPost.includes(clean));
+assert.doesNotMatch(joohoPost,/utm_source|chatgpt|fbclid|#result/);
 const fs=require("node:fs"),path=require("node:path");
 const ui=fs.readFileSync(path.join(__dirname,"../site/index.html"),"utf8");
 const app=fs.readFileSync(path.join(__dirname,"../site/app.js"),"utf8");
@@ -52,10 +51,10 @@ for(const id of ["linkedin-open","copy-png","copy-link","share-caption","copy-ca
  assert.ok(!app.includes('#'+id),id+" should not have stale app handlers");
 }
 assert.match(ui,/<a id="linkedin-share"[^>]+target="_blank"/);
-assert.match(app,/share\.href=YearbookShare\.linkedinURL\(YearbookShare\.splitCaption\(shareSnapshot\.caption\)\.body\)/);
+assert.match(app,/share\.href=YearbookShare\.linkedinURL\(shareSnapshot\.caption\)/);
 assert.equal((app.match(/downloadPNG\(shareSnapshot\)/g)||[]).length,1,"PNG downloads only from explicit download button");
 assert.doesNotMatch(app,/ClipboardItem|copyImage\(/);
 assert.match(ui, /id="copy-yearbook-link"[^>]*>Copy Yearbook link</);
 assert.match(app, /\$\("#copy-yearbook-link"\)\.addEventListener\("click",\(\)=>\{if\(shareSnapshot\)copy\(shareSnapshot\.url\)\}\)/);
 assert.equal(new URL(clean).href,"https://jooho.github.io/kserve-yearbook/?user=Jooho");
-console.log("Twenty-four image-first sharing and simplified UI assertions passed");
+console.log("Twenty-three image-first sharing and simplified UI assertions passed");
