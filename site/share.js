@@ -1,13 +1,20 @@
 /* Pure helpers for static, consent-based sharing. No OAuth or third-party SDK. */
 (() => {
 "use strict";
-function linkedinURL(personalURL){
+function personalURL(pageURL,login){
+ const url=new URL(pageURL);
+ const handle=login??url.searchParams.get("user");
+ url.search="";url.hash="";
+ if(handle)url.searchParams.set("user",handle);
+ return url.href;
+}
+function linkedinURL(link){
  const endpoint=new URL("https://www.linkedin.com/sharing/share-offsite/");
- endpoint.searchParams.set("url",personalURL);
+ endpoint.searchParams.set("url",personalURL(link));
  return endpoint.href;
 }
 function filename(year,login){return "kserve-"+year+"-"+login+".png"}
-function caption(meta,person,personalURL,mode){
+function caption(meta,person,link,mode){
  const s=person.stats||{},actions=[];
  if(s.merged>0)actions.push("contribute changes");
  else if(s.opened>0)actions.push("propose changes");
@@ -22,10 +29,10 @@ function caption(meta,person,personalURL,mode){
  const lines=[opening];
  if(actions.length)lines.push("Along the way, I had the opportunity to "+activity+".");
  lines.push("Thank you to everyone in the community who shared their knowledge and time. Here’s to another year of building in the open!");
- lines.push("My KServe Yearbook: "+personalURL);
+ lines.push("My KServe Yearbook: "+personalURL(link,person.login));
  lines.push("#KServe #KServeWrapped"+meta.year+" #OpenSource #CNCF #Kubernetes #AIInference");
  if(meta.demo)lines.unshift("Demo card — fictional data.");
  return lines.join("\n\n");
 }
-window.YearbookShare={linkedinURL,filename,caption};
+window.YearbookShare={personalURL,linkedinURL,filename,caption};
 })();

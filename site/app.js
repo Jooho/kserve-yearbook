@@ -16,7 +16,7 @@ function lookup(login,scroll=true){
  const b=$("#badge-list");b.replaceChildren(...r.badges.map(v=>{const rule=rules.get(v),badge=el("span",(rule?.icon?rule.icon+" ":"")+v);if(rule)badge.title=rule.rule;return badge}));
  setURL();render();if(scroll)$("#result").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function setURL(){if(!selected)return;const url=new URL(location.href);url.searchParams.set("user",selected.login);url.searchParams.delete("view");url.hash="";history.replaceState(null,"",url)}
+function setURL(){if(!selected)return;history.replaceState(null,"",YearbookShare.personalURL(location.href,selected.login))}
 async function render(){
  if(!selected)return;
  const serial=++renderCounter;resetShare();shareStatus.textContent="";
@@ -26,7 +26,7 @@ async function render(){
    const blob=await new Promise(resolve=>$("#poster").toBlob(resolve,"image/png"));
    if(serial!==renderCounter)return;
    if(!blob)throw Error("PNG encoding failed");
-   let url=location.href,name=YearbookShare.filename(data.meta.year,s.login);
+   let url=YearbookShare.personalURL(location.href,s.login),name=YearbookShare.filename(data.meta.year,s.login);
    shareSnapshot={blob,name,url,caption:YearbookShare.caption(data.meta,s,url,YearbookPoster.profileMode(s))};
    $("#share-caption").value=shareSnapshot.caption;$("#share-caption").disabled=false;$("#copy-caption").disabled=false;
    $("#download").disabled=false;const link=$("#linkedin-share");
@@ -101,7 +101,7 @@ $("#native-share").addEventListener("click",async()=>{
  try{await navigator.share({files:[snapshot.file],title:"KServe Yearbook",text:$("#share-caption").value});}
  catch(e){if(e.name!=="AbortError")shareStatus.textContent="Device sharing is unavailable. Download your PNG and share it on LinkedIn instead."}
 });
-$("#copy-link").addEventListener("click",()=>copy(location.href));
+$("#copy-link").addEventListener("click",()=>{if(selected)copy(YearbookShare.personalURL(location.href,selected.login))});
 $("#copy-caption").addEventListener("click",()=>{if(shareSnapshot)copy($("#share-caption").value)});
 load();
 })();
